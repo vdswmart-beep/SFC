@@ -3,8 +3,6 @@ import pandas as pd
 
 from src.bloomberg import parse_blocks, parse_members, parse_selected
 
-BENCH_TICKER = "SXXGR Index"    # STOXX Europe 600 gross return (Bench sheet, block 1)
-RF_TICKER = "EUR001M Index"     # 1-month Euribor, annual % (Bench sheet, block 2)
 
 
 def blocks_to_frame(series: dict[str, pd.Series], dates: pd.DatetimeIndex,
@@ -37,9 +35,8 @@ def assemble(sheets: dict[str, list[list]]) -> dict:
     tr = blocks_to_frame(parse_blocks(sheets["TR"]), dates, tickers)
     pb = blocks_to_frame(parse_blocks(sheets["PB"]), dates, tickers)
     roe = blocks_to_frame(parse_blocks(sheets["ROE"]), dates, tickers) / 100
-    bench_blocks = parse_blocks(sheets["Bench"])
-    bench = pd.DataFrame({"bench": bench_blocks.get(BENCH_TICKER, pd.Series(dtype=float)),
-                          "rf": bench_blocks.get(RF_TICKER, pd.Series(dtype=float))})
+    bench_blocks = list(parse_blocks(sheets["Bench"]).values())
+    bench = pd.DataFrame({"bench": bench_blocks[0], "rf": bench_blocks[1]})
     return {"tr": tr.where(tr > 0), "book_to_price": (1 / pb).where(pb > 0), "roe": roe,
             "member": member_frame(members, dates, tickers), "sector": sector,
             "bench": bench.reindex(dates).rename_axis("date")}

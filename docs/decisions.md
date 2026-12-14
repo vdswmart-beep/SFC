@@ -20,12 +20,14 @@ data snooping stays visible (guardrail of the thesis).
 | 11 | Where | Built in a Claude Code cloud session, pushed to a private GitHub repository | |
 | 12 | First real data | **2-3 whole GICS sectors, about 100 names**, every member at each month-end (no survivorship bias inside them), 2001-12 to 2025-12; hold-out hidden in code | random 100 past members; 100 largest today |
 
-### First Bloomberg extraction (brought forward from M4)
-Two workbooks with classic Excel formulas only (UNIQUE/FILTER/TOCOL avoided: not testable
-here): `SXXP_members.xlsx` (members per month-end), then `SXXP_data.xlsx` built from it (every
-ticker ever a member, today's GICS sector, sector choice, TR in EUR, P/B, ROE, benchmark, rf).
+### Bloomberg extraction (brought forward from M4)
+One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the
+STOXX Europe 600 is not available to Martin; ticker in Params), every ticker ever a member with
+today's GICS sector, sector choice, then TR in EUR, P/B, ROE, benchmark and rf. Loaded values
+are frozen, and AddNewMonths downloads only the missing month-ends each month.
 Limits: today's sector over the whole history; delisted tickers may return #N/A; BDH of
-accounts gives the figure by fiscal period, hence the 3-month lag.
+accounts gives the figure by fiscal period, hence the 3-month lag; the benchmark ticker
+(B14, EURP600N Index for now) is to confirm, ideally a gross return version.
 
 ### Factor D, as built in M1
 For each month t and GICS sector s, on index members with P/B > 0 and both figures lagged

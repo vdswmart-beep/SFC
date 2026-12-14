@@ -16,7 +16,7 @@ content, the thesis model `ls_backtest`, was removed with its history; it stays 
 - Done: M0 scaffold (config, fake data with no premium, CSV loader, tests) and the first
   Bloomberg extraction (two workbooks for about 100 names in 2-3 whole sectors, and the
   converter with a coverage report). 11 tests pass; `tools/check_rules.py`: RULES OK.
-- Waiting: Martin's refresh of `bloomberg/SXXP_members.xlsx` on the terminal.
+- Waiting: Martin's first load of `SXXP_ls_fund.xlsm` on the terminal.
 - Next: M1, the buy process (P/B against ROE and ROE z-scores, 45 LONG / 15 SHORT), on fake
   data first. Milestones and decisions: `docs/decisions.md`.
 
@@ -28,13 +28,18 @@ python -m pytest
 python tools/check_rules.py .
 ```
 
-## First Bloomberg extraction (2-3 whole sectors, about 100 names)
-1. Refresh `bloomberg/SXXP_members.xlsx` on the terminal (its README sheet gives the steps).
-2. `python tools/build_workbook.py data/bloomberg/SXXP_members.xlsx` writes
-   `data/bloomberg/SXXP_data.xlsx` with every ticker ever a member listed.
-3. Refresh it: sectors, then pick 2-3 sectors in `Params`, then TR, PB, ROE and Bench.
-4. `python bloomberg_to_csv.py data/bloomberg/SXXP_data.xlsx` writes the CSV files and prints
-   the coverage report.
+## Bloomberg extraction (2-3 whole sectors, about 100 names)
+`bloomberg/SXXP_ls_fund.xlsx` (formulas only) and `bloomberg/ls_fund_macros.bas` (macros). On
+the terminal: import the macros (Alt+F11, File > Import File), save as `.xlsm`, then follow its
+README sheet. The members come from `EURP600N Index` (Params!B13; benchmark B14, rate B15).
+- **FreezeValues** turns loaded Bloomberg cells into values: nothing is downloaded twice.
+- **UpdateUniverse** lists every ticker ever a member with its GICS sector (BDP).
+- **FillTR / FillPB / FillROE / FillBench** request the full history of names with no data yet.
+- **AddNewMonths** adds only the missing month-ends: members, and one BDH of the new months
+  under every series. Run it each month; a skipped month is caught up the next time.
+
+Then `python bloomberg_to_csv.py data/bloomberg/SXXP_ls_fund.xlsm` writes the CSV files and
+prints the coverage report.
 
 ## Code map
 | File | Role |
@@ -46,7 +51,8 @@ python tools/check_rules.py .
 | `src/bloomberg.py` | layout of the extraction workbooks; parses their saved values |
 | `src/convert.py` | parsed workbook -> the six data sets; coverage by year |
 | `bloomberg_to_csv.py` | command line: refreshed workbook -> CSV files + checks |
-| `tools/build_workbook.py` | builds the two extraction workbooks (formulas only, no data) |
+| `tools/build_workbook.py` | builds the extraction workbook (formulas only, no data) |
+| `bloomberg/ls_fund_macros.bas` | VBA macros: freeze, universe, fill, add new months |
 | `tests/test_bloomberg.py` | workbook layout, parsing and conversion with numbers by hand |
 | `tests/test_data.py` | returns by hand, fake data shapes, no premium, CSV round trip |
 | `tools/check_rules.py` | KISS checker: files <= 120 lines, functions <= 40, docstrings, hints |

@@ -1,16 +1,18 @@
 """Tests of the Bloomberg workbook: its layout, the parsing and the conversion by hand."""
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 from openpyxl import Workbook, load_workbook
 
 from bloomberg_to_csv import main
-from src.bloomberg import clean_ticker, parse_members
+from src.bloomberg import as_month_end, clean_ticker
 from src.convert import assemble, coverage
 from src.data import load_data
 from tests.bbg_sample import sample_sheets
-from tools.build_workbook import build_data, build_members
+from tools.build_workbook import build
 
 
 def test_clean_ticker() -> None:
@@ -58,26 +60,36 @@ def test_converter_end_to_end(tmp_path: Path) -> None:
     assert data["sector"]["BBB GY"] == "Energy"
 
 
-def test_members_workbook_layout(tmp_path: Path) -> None:
-    """Check the step 1 formulas: one BDS of the members per month-end, 3 columns apart."""
-    path = tmp_path / "members.xlsx"
-    build_members(path)
-    ws = load_workbook(path)["Members"]
-    assert "INDX_MWEIGHT_HIST" in ws["A3"].value
-    assert ws["D1"].value == "=EOMONTH(Params!$B$2,1)"
-    assert ws.max_column == 3 * 288 + 1
+def test_serial_dates_by_hand() -> None:
+    """Check that a frozen date read as the Excel serial 38383 is 2005-01-31."""
+    assert as_month_end(38383) == pd.Timestamp("2005-01-31")
+    assert as_month_end(datetime(2005, 1, 28)) == pd.Timestamp("2005-01-31")
+    assert as_month_end("Date") is None
+    sheets = sample_sheets()
+    sheets["TR"][2][0] = 38383.0
+    assert assemble(sheets)["tr"].loc["2005-01-31", "AAA NA"] == 100.0
 
 
-def test_data_workbook_layout(tmp_path: Path) -> None:
-    """Check the step 2 workbook: union of members, members as values, BDH formulas."""
-    path = tmp_path / "data.xlsx"
-    build_data(parse_members(sample_sheets()["Members"]), path)
+def test_workbook_layout(tmp_path: Path) -> None:
+    """Check the formulas where the macros and the converter expect them."""
+    path = tmp_path / "template.xlsx"
+    build(path)
     book = load_workbook(path)
-    universe = [book["Universe"][f"A{r}"].value for r in range(2, 5)]
-    assert universe == ["AAA NA", "BBB GY", "CCC FP"]
-    assert book["Members"]["D4"].value == "CCC FP"
-    assert "TOT_RETURN_INDEX_GROSS_DVDS" in book["TR"]["A3"].value
-    assert "Curr=EUR" in book["TR"]["A3"].value
-    assert "Curr=EUR" not in book["PB"]["A3"].value
+    assert book["Params"]["B13"].value == "EURP600N Index"
+    members = book["Members"]
+    assert members["A3"].value == '=BDS(Params!$B$13,"INDX_MWEIGHT_HIST","END_DATE_OVERRIDE="&A2)'
+    assert members["D1"].value == "=EOMONTH(Params!$B$2,1)"
+    assert members.max_column == 3 * 288 + 1
     assert "Universe!E201" in book["ROE"].cell(row=1, column=3 * 199 + 1).value
-    assert book["Bench"]["A1"].value == "SXXGR Index"
+    assert book["TR"]["B3"].value is None
+    assert book["Bench"]["D1"].value == "=Params!$B$15"
+
+
+def test_macros_file() -> None:
+    """Check that the macro module holds the macros the README sheet names."""
+    text = Path("bloomberg/ls_fund_macros.bas").read_text()
+    assert text.startswith('Attribute VB_Name = "LsFund"')
+    for name in ["FreezeValues", "UpdateUniverse", "FillTR", "FillPB", "FillROE",
+                 "FillBench", "AddNewMonths"]:
+        assert f"Public Sub {name}()" in text
+    assert '"Currency=EUR"' in text

@@ -1,10 +1,8 @@
-"""Builds the two Bloomberg extraction workbooks (formulas only, no data).
+"""Builds the empty Bloomberg extraction workbook: bloomberg/SXXP_ls_fund.xlsx (no data).
 
-Step 1: python tools/build_workbook.py
-        -> bloomberg/SXXP_members.xlsx (members at each month-end)
-Step 2: python tools/build_workbook.py data/bloomberg/SXXP_members.xlsx
-        -> data/bloomberg/SXXP_data.xlsx (every ticker ever a member, sectors, prices, accounts)
-Only classic Excel formulas besides BDS, BDP and BDH. The layout is what src/bloomberg.py parses.
+Usage: python tools/build_workbook.py  (from the project folder). The workbook holds the
+members' BDS formulas and classic Excel formulas only; the macros of bloomberg/ls_fund_macros.bas
+write the BDP and BDH formulas when Martin runs them. The layout is what src/bloomberg.py parses.
 """
 import sys
 from pathlib import Path
@@ -15,97 +13,97 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
-from bloomberg_to_csv import read_sheets  # noqa: E402
-from src.bloomberg import FIELDS, N_SLOTS, STEP, parse_members  # noqa: E402
-from tools.workbook_members import (add_members_formulas, add_members_values,  # noqa: E402
-                                    add_params_dates, add_readme)
-from tools.workbook_text import README_DATA, README_MEMBERS  # noqa: E402
+from src.bloomberg import FIELDS, N_SLOTS, STEP, UNIVERSE_ROWS  # noqa: E402
+from tools.workbook_text import README  # noqa: E402
 
-DATES = "Params!$B$2,Params!$B$3"
+N_MONTHS = 289                  # 2001-12-31 to 2025-12-31: 2001-12 gives the first return
+LAST = UNIVERSE_ROWS + 1        # last row of the Universe list
 
 
-def add_sector_choice(book: Workbook, last: int) -> None:
-    """Add to Params the sector dropdowns, the counts per sector and the slot check."""
-    ws = book["Params"]
-    ws.append(["Sectors to extract", "", "Pick 2-3 sectors totalling about 100 names (F:G)"])
-    for i in range(3):
-        ws.append([f"Sector {i + 1}", "", "Choose from the list"])
-    ws.append([])
-    ws.append(["Selected tickers", f"=MAX(Universe!C2:C{last})", "Names to download"])
-    ws.append(["Ticker slots", N_SLOTS, "Maximum the TR, PB and ROE sheets hold"])
-    ws.append(["Check", '=IF(B9>B10,"TOO MANY: pick fewer sectors","OK")', ""])
-    ws["F1"], ws["G1"] = "GICS sector", "Names ever in the index (2001-2025)"
+def add_params(book: Workbook) -> None:
+    """Write the Params sheet: dates, sector dropdowns, counts per sector, slot check."""
+    ws = book.create_sheet("Params")
+    rows = [["Setting", "Value", "Comment"],
+            ["Start (month-end)", "=DATE(2001,12,31)", "First month-end of every series"],
+            ["End of first load", "=DATE(2025,12,31)", "Later months: macro AddNewMonths"],
+            ["Sectors to extract", "", "Pick 2-3 sectors totalling about 100 names (F:G)"],
+            ["Sector 1", "", "Choose from the list"], ["Sector 2", "", "Choose from the list"],
+            ["Sector 3", "", "Choose from the list"], [],
+            ["Selected tickers", f"=MAX(Universe!C2:C{LAST})", "Names to download"],
+            ["Ticker slots", N_SLOTS, "Maximum the TR, PB and ROE sheets hold"],
+            ["Check", '=IF(B9>B10,"TOO MANY: pick fewer sectors","OK")', ""], [],
+            ["Index (members)", "EURP600N Index", "Its members at each month-end"],
+            ["Benchmark", "EURP600N Index", "To confirm: the gross return version if any"],
+            ["Risk-free rate", "EUR001M Index", "1-month Euribor, annual %"]]
+    for row in rows:
+        ws.append(row)
+    ws["F1"], ws["G1"] = "GICS sector", "Names ever in the index"
     for i, sector in enumerate(config.SECTORS, start=2):
-        ws[f"F{i}"], ws[f"G{i}"] = sector, f"=COUNTIF(Universe!$B$2:$B${last},F{i})"
+        ws[f"F{i}"], ws[f"G{i}"] = sector, f"=COUNTIF(Universe!$B$2:$B${LAST},F{i})"
     rule = DataValidation(type="list", formula1=f"=$F$2:$F${len(config.SECTORS) + 1}")
     ws.add_data_validation(rule)
     rule.add("B5:B7")
+    for cell in ["B2", "B3"]:
+        ws[cell].number_format = "yyyy-mm-dd"
 
 
-def add_universe(book: Workbook, tickers: list[str]) -> int:
-    """Write the tickers ever a member, their sector, and the selected ones; return last row."""
+def add_members(book: Workbook) -> None:
+    """Write one BDS of the index members per month-end, STEP columns apart."""
+    ws = book.create_sheet("Members")
+    for m in range(N_MONTHS):
+        c = col(STEP * m + 1)
+        ws[f"{c}1"] = f"=EOMONTH(Params!$B$2,{m})"
+        ws[f"{c}1"].number_format = "yyyy-mm-dd"
+        ws[f"{c}2"] = f"=YEAR({c}1)*10000+MONTH({c}1)*100+DAY({c}1)"
+        ws[f"{c}3"] = f'=BDS(Params!$B$13,"INDX_MWEIGHT_HIST","END_DATE_OVERRIDE="&{c}2)'
+
+
+def add_universe(book: Workbook) -> None:
+    """Write the selection formulas: number the tickers of the chosen sectors, list them."""
     ws = book.create_sheet("Universe")
     ws.append(["Ticker (ever a member)", "GICS sector", "Selection no.", "",
                "Selected ticker", "Sector"])
-    last = len(tickers) + 1
-    for r, ticker in enumerate(tickers, start=2):
-        ws[f"A{r}"] = ticker
-        ws[f"B{r}"] = f'=BDP(A{r}&" Equity","GICS_SECTOR_NAME")'
-        ws[f"C{r}"] = f'=IF(ISNUMBER(MATCH(B{r},Params!$B$5:$B$7,0)),MAX(C$1:C{r - 1})+1,"")'
+    for r in range(2, LAST + 1):
+        chosen = f"AND(B{r}<>\"\",ISNUMBER(MATCH(B{r},Params!$B$5:$B$7,0)))"
+        ws[f"C{r}"] = f'=IF({chosen},MAX(C$1:C{r - 1})+1,"")'
     for k in range(1, N_SLOTS + 1):
         r = k + 1
-        ws[f"E{r}"] = f'=IFERROR(INDEX($A$2:$A${last},MATCH({k},$C$2:$C${last},0)),"")'
-        ws[f"F{r}"] = f'=IF(E{r}="","",INDEX($B$2:$B${last},MATCH(E{r},$A$2:$A${last},0)))'
-    return last
+        ws[f"E{r}"] = f'=IFERROR(INDEX($A$2:$A${LAST},MATCH({k},$C$2:$C${LAST},0)),"")'
+        ws[f"F{r}"] = f'=IF(E{r}="","",INDEX($B$2:$B${LAST},MATCH(E{r},$A$2:$A${LAST},0)))'
 
 
 def add_field(book: Workbook, name: str, field: str) -> None:
-    """Write one monthly BDH per selected ticker slot for one Bloomberg field."""
+    """Write the ticker slot headers (row 1) and the field name (row 2) of a data sheet."""
     ws = book.create_sheet(name)
-    extra = ',"Curr=EUR"' if name == "TR" else ""
     for k in range(N_SLOTS):
         c = col(STEP * k + 1)
         ws[f"{c}1"] = f'=IF(Universe!E{k + 2}="","",Universe!E{k + 2}&" Equity")'
         ws[f"{c}2"] = field
-        ws[f"{c}3"] = f'=BDH({c}1,"{field}",{DATES},"Per=M","Days=A","Fill=P"{extra})'
 
 
 def add_bench(book: Workbook) -> None:
-    """Write the benchmark (gross return index) and the 1-month rate, monthly."""
+    """Write the benchmark and 1-month rate tickers (the macro FillBench loads them)."""
     ws = book.create_sheet("Bench")
-    for c, ticker in [("A", "SXXGR Index"), ("D", "EUR001M Index")]:
-        ws[f"{c}1"], ws[f"{c}2"] = ticker, "PX_LAST"
-        ws[f"{c}3"] = f'=BDH({c}1,"PX_LAST",{DATES},"Per=M","Days=A","Fill=P")'
+    for c, row in [("A", 14), ("D", 15)]:
+        ws[f"{c}1"], ws[f"{c}2"] = f"=Params!$B${row}", "PX_LAST"
 
 
-def build_members(path: Path) -> None:
-    """Build and save the step 1 workbook (members only)."""
+def build(path: Path) -> None:
+    """Build every sheet of the workbook and save it."""
     book = Workbook()
-    add_readme(book, README_MEMBERS)
-    add_params_dates(book)
-    add_members_formulas(book)
+    book.active.title = "README"
+    for line in README:
+        book["README"].append([line])
+    book["README"].column_dimensions["A"].width = 110
+    add_params(book)
+    add_members(book)
+    add_universe(book)
+    for name, field in FIELDS.items():
+        add_field(book, name, field)
+    add_bench(book)
     path.parent.mkdir(parents=True, exist_ok=True)
     book.save(path)
 
 
-def build_data(members: dict, path: Path) -> None:
-    """Build and save the step 2 workbook from the refreshed members (date -> tickers)."""
-    tickers = sorted(set().union(*members.values()))
-    book = Workbook()
-    add_readme(book, README_DATA)
-    add_params_dates(book)
-    add_sector_choice(book, add_universe(book, tickers))
-    add_members_values(book, members)
-    for name, field in FIELDS.items():
-        add_field(book, name, field)
-    add_bench(book)
-    book.save(path)
-
-
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
-        build_members(Path("bloomberg/SXXP_members.xlsx"))
-    else:
-        source = Path(sys.argv[1])
-        build_data(parse_members(read_sheets(source, ["Members"])["Members"]),
-                   source.parent / "SXXP_data.xlsx")
+    build(Path("bloomberg/SXXP_ls_fund.xlsx"))
