@@ -18,6 +18,14 @@ data snooping stays visible (guardrail of the thesis).
 | 9 | Factor D regression | In each sector and month, **at least 10 scored stocks**, ROE and log(P/B) **winsorized at 1 %/99 %**, negative book excluded | 5 stocks without winsorizing; pooled with sector dummies |
 | 10 | Build order | **Buy, then sell, then risk**, each short and simple; optimisation and theory later | |
 | 11 | Where | Built in a Claude Code cloud session, pushed to a private GitHub repository | |
+| 12 | First real data | **2-3 whole GICS sectors, about 100 names**, every member at each month-end (no survivorship bias inside them), 2001-12 to 2025-12; hold-out hidden in code | random 100 past members; 100 largest today |
+
+### First Bloomberg extraction (brought forward from M4)
+Two workbooks with classic Excel formulas only (UNIQUE/FILTER/TOCOL avoided: not testable
+here): `SXXP_members.xlsx` (members per month-end), then `SXXP_data.xlsx` built from it (every
+ticker ever a member, today's GICS sector, sector choice, TR in EUR, P/B, ROE, benchmark, rf).
+Limits: today's sector over the whole history; delisted tickers may return #N/A; BDH of
+accounts gives the figure by fiscal period, hence the 3-month lag.
 
 ### Factor D, as built in M1
 For each month t and GICS sector s, on index members with P/B > 0 and both figures lagged

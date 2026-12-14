@@ -16,13 +16,26 @@ python -m pytest
 python tools/check_rules.py .
 ```
 
-## Code map (M0)
+## First Bloomberg extraction (2-3 whole sectors, about 100 names)
+1. Refresh `bloomberg/SXXP_members.xlsx` on the terminal (its README sheet gives the steps).
+2. `python tools/build_workbook.py data/bloomberg/SXXP_members.xlsx` writes
+   `data/bloomberg/SXXP_data.xlsx` with every ticker ever a member listed.
+3. Refresh it: sectors, then pick 2-3 sectors in `Params`, then TR, PB, ROE and Bench.
+4. `python bloomberg_to_csv.py data/bloomberg/SXXP_data.xlsx` writes the CSV files and prints
+   the coverage report.
+
+## Code map
 | File | Role |
 |---|---|
 | `config.py` | every parameter, with a comment |
 | `src/data.py` | reads the CSV files (the only contact with the data); monthly returns |
 | `src/fake.py` | fake data with the same shape as the Bloomberg files and no premium |
 | `src/export.py` | writes files (the only side effects) |
+| `src/bloomberg.py` | layout of the extraction workbooks; parses their saved values |
+| `src/convert.py` | parsed workbook -> the six data sets; coverage by year |
+| `bloomberg_to_csv.py` | command line: refreshed workbook -> CSV files + checks |
+| `tools/build_workbook.py` | builds the two extraction workbooks (formulas only, no data) |
+| `tests/test_bloomberg.py` | workbook layout, parsing and conversion with numbers by hand |
 | `tests/test_data.py` | returns by hand, fake data shapes, no premium, CSV round trip |
 | `tools/check_rules.py` | KISS checker: files <= 120 lines, functions <= 40, docstrings, hints |
 
