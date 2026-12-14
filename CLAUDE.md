@@ -16,8 +16,8 @@ milestones and the log of settings tried are in `docs/decisions.md`, which overr
 - `docs/context/thesis_model_README.md`: the README of the thesis model (`ls_backtest`, the V1
   of his mémoire *From Smart Beta to Active Management*): its design, data, evaluation and known
   limits. It is the reference for the long/short design and the lessons. Its commands and paths
-  refer to the SFC repository, whose code is in `~/Finance Bro/SFC/ls_backtest`. Write this
-  project anew: do not copy that code.
+  refer to its own folder, whose code is on Martin's Mac in `~/Finance Bro/SFC/ls_backtest`
+  (no longer on GitHub). Write this project anew: do not copy that code.
 - `docs/context/RATIOS.md`: the formulas and settings of the thesis app's 42 factsheet ratios.
 - `docs/context/project_history.md`: what the claude.ai project built, decided, measured and
   asked so far.

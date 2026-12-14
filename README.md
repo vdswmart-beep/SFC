@@ -8,6 +8,18 @@ original brief: `docs/specs/intrinsic_value_factor_fund.md`. Rules for Claude Co
 
 Data are never versioned: Bloomberg data are licensed.
 
+The GitHub repository `vdswmart-beep/SFC` holds this project since 14/12/2026 (its earlier
+content, the thesis model `ls_backtest`, was removed with its history; it stays on Martin's Mac in
+`~/Finance Bro/SFC/ls_backtest`).
+
+## Status (14/12/2026)
+- Done: M0 scaffold (config, fake data with no premium, CSV loader, tests) and the first
+  Bloomberg extraction (two workbooks for about 100 names in 2-3 whole sectors, and the
+  converter with a coverage report). 11 tests pass; `tools/check_rules.py`: RULES OK.
+- Waiting: Martin's refresh of `bloomberg/SXXP_members.xlsx` on the terminal.
+- Next: M1, the buy process (P/B against ROE and ROE z-scores, 45 LONG / 15 SHORT), on fake
+  data first. Milestones and decisions: `docs/decisions.md`.
+
 ## Install and check
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
