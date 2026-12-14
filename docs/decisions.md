@@ -44,7 +44,7 @@ the valuation and quality factors do not count the same information twice.
 | Step | Content | Status |
 |---|---|---|
 | M0 | Scaffold: config, fake data with no premium, CSV loader, first tests, rules checker, git | done |
-| M1 | Buy: factor D + ROE z-scores, 50/50 score, thesis selection rules, equal weights, beta hedge, costs, backtest, look-ahead test | |
+| M1 | Buy: factor D + ROE z-scores, 50/50 score, thesis selection rules, equal weights, beta hedge, costs, backtest, look-ahead test | done 14/12 (fake data: IR 0.03) |
 | M2 | Sell: the buffer; turnover and costs against plain re-ranking | |
 | M3 | Risk (simple): exposures, beta, sector nets, liquidity, historical VaR/CVaR, hard-to-borrow flag | |
 | M4 | Bloomberg: minimal extraction workbook, converter, coverage report | |

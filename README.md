@@ -17,8 +17,9 @@ content, the thesis model `ls_backtest`, was removed with its history; it stays 
   Bloomberg extraction (two workbooks for about 100 names in 2-3 whole sectors, and the
   converter with a coverage report). 11 tests pass; `tools/check_rules.py`: RULES OK.
 - Waiting: Martin's first load of `SXXP_ls_fund.xlsm` on the terminal.
-- Next: M1, the buy process (P/B against ROE and ROE z-scores, 45 LONG / 15 SHORT), on fake
-  data first. Milestones and decisions: `docs/decisions.md`.
+- Done: M1, the buy process, on fake data (`python main.py`): IR 0.03 and t-stat 0.13 over
+  2002-2020, as expected on data with no premium. 23 tests pass, including the look-ahead test.
+- Next: M2, the sell process (the buffer). Milestones and decisions: `docs/decisions.md`.
 
 ## Install and check
 ```bash
@@ -27,6 +28,27 @@ pip install -r requirements.txt
 python -m pytest
 python tools/check_rules.py .
 ```
+
+## Run the model
+```bash
+python main.py                  # fake data (no premium: expect an IR close to 0), ~30 s
+python main.py data/bloomberg   # the CSV files written by bloomberg_to_csv.py
+```
+It prints the summary of the main strategy (the hold-out 2021-2025 stays hidden while
+`SHOW_HOLDOUT = False`) and the last book, and writes `output/summary.csv`, `monthly.csv`
+(pocket, costs, hedge, index, total fund) and `weights.csv`.
+
+## The model (M1, the buy process)
+1. Signals, each month, on index members, accounts lagged 3 months: valuation = minus the
+   residual of log(P/B) on ROE inside the sector (winsorized 1 %, 10 stocks at least); quality =
+   ROE. Both become z-scores inside the sector, capped at +/-3; score = 50/50.
+2. Book: all scored stocks ranked together; the 45 best LONG and the 15 worst SHORT, at most
+   20 % of a side per sector, a LONG above its sector's average and a SHORT below, no LONG with
+   a z below -1 and no SHORT with a z above +1; each line 1/45. A month with fewer than 50
+   scored stocks is not invested.
+3. Fund: index (futures) + pocket. The pocket's net weight is offset by selling the index; its
+   own beta over the past 36 months (12 at least) is hedged the next month; costs: 10 bps per
+   unit of turnover and 50 bps a year on the SHORTs. Weights set at t earn t to t+1.
 
 ## Bloomberg extraction (2-3 whole sectors, about 100 names)
 `bloomberg/SXXP_ls_fund.xlsx` (formulas only) and `bloomberg/ls_fund_macros.bas` (macros). On
@@ -49,6 +71,14 @@ prints the coverage report.
 | `src/data.py` | reads the CSV files (the only contact with the data); monthly returns |
 | `src/fake.py` | fake data with the same shape as the Bloomberg files and no premium |
 | `src/export.py` | writes files (the only side effects) |
+| `main.py` | command line: runs the model, prints the summary, writes output/ |
+| `model.py` | the model in one call; the only reader of config.py |
+| `src/signals.py` | P/B against ROE residuals, sector z-scores, the score |
+| `src/portfolio.py` | LONGs and SHORTs: ranking, sector cap, exclusion, weights |
+| `src/backtest.py` | pocket net of costs, index offset, beta hedge, total fund |
+| `src/metrics.py` | active return, TE, IR, t-stat, drawdown, beta, turnover, Sharpe |
+| `tests/test_signals.py` | residuals, z-scores and selection rules by hand |
+| `tests/test_backtest.py` | pocket, offset, beta, drawdown by hand; the look-ahead test |
 | `src/bloomberg.py` | layout of the extraction workbooks; parses their saved values |
 | `src/convert.py` | parsed workbook -> the six data sets; coverage by year |
 | `bloomberg_to_csv.py` | command line: refreshed workbook -> CSV files + checks |
