@@ -18,6 +18,8 @@ README = [
     "     If it shows an error, tell Claude what it says before going further.",
     "  1. Members: wait until all 289 blocks are loaded, then run FreezeValues.",
     "  2. Run UpdateUniverse (one BDP sector per ticker), wait, then FreezeValues.",
+    "     Sectors are BICS (Params!B16): GICS has no sector for most delisted names.",
+    "     Params!B18 counts tickers without a sector; B19 must be 0.",
     "  3. Params!G2:G12 counts the names per sector: pick 2-3 sectors in Params!B5:B7",
     "     totalling about 100 names; Params!B11 must say OK. Do not change them afterwards.",
     "  4. Run FillTR, wait, FreezeValues; then FillPB, FillROE and FillBench the same way",

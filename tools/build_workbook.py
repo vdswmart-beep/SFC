@@ -34,10 +34,14 @@ def add_params(book: Workbook) -> None:
             ["Check", '=IF(B9>B10,"TOO MANY: pick fewer sectors","OK")', ""], [],
             ["Index (members)", "EURP600N Index", "Its members at each month-end"],
             ["Benchmark", "EURP600N Index", "To confirm: the gross return version if any"],
-            ["Risk-free rate", "EUR001M Index", "1-month Euribor, annual %"]]
+            ["Risk-free rate", "EUR001M Index", "1-month Euribor, annual %"],
+            ["Sector field", "BICS_LEVEL_1_SECTOR_NAME", "BICS: also covers delisted names"],
+            ["Tickers in Universe", f"=COUNTA(Universe!A2:A{LAST})", ""],
+            ["Tickers without a sector", f'=COUNTIF(Universe!B2:B{LAST},"#N/A*")', ""],
+            ["Sector not in the list F2:F12 (must be 0)", "=B17-B18-SUM(G2:G12)", ""]]
     for row in rows:
         ws.append(row)
-    ws["F1"], ws["G1"] = "GICS sector", "Names ever in the index"
+    ws["F1"], ws["G1"] = "BICS sector", "Names ever in the index"
     for i, sector in enumerate(config.SECTORS, start=2):
         ws[f"F{i}"], ws[f"G{i}"] = sector, f"=COUNTIF(Universe!$B$2:$B${LAST},F{i})"
     rule = DataValidation(type="list", formula1=f"=$F$2:$F${len(config.SECTORS) + 1}")
@@ -61,7 +65,7 @@ def add_members(book: Workbook) -> None:
 def add_universe(book: Workbook) -> None:
     """Write the selection formulas: number the tickers of the chosen sectors, list them."""
     ws = book.create_sheet("Universe")
-    ws.append(["Ticker (ever a member)", "GICS sector", "Selection no.", "",
+    ws.append(["Ticker (ever a member)", "Sector", "Selection no.", "",
                "Selected ticker", "Sector"])
     for r in range(2, LAST + 1):
         chosen = f"AND(B{r}<>\"\",ISNUMBER(MATCH(B{r},Params!$B$5:$B$7,0)))"

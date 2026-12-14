@@ -10,10 +10,9 @@ FAKE_N_MEMBERS = 600            # index members at each month-end, like the STOX
 FAKE_START = "2002-01-31"       # first month-end (prices start 3 years before signals)
 FAKE_END = "2025-12-31"         # last month-end
 FAKE_SWAP_SHARE = 0.01          # share of members replaced each month
-SECTORS = [                     # the 11 GICS sectors
-    "Communication Services", "Consumer Discretionary", "Consumer Staples", "Energy",
-    "Financials", "Health Care", "Industrials", "Information Technology", "Materials",
-    "Real Estate", "Utilities",
+SECTORS = [                     # the 11 BICS level 1 sectors (Martin, 14/12: BICS for all)
+    "Communications", "Consumer Discretionary", "Consumer Staples", "Energy", "Financials",
+    "Health Care", "Industrials", "Materials", "Real Estate", "Technology", "Utilities",
 ]
 
 # --- Signals (M1) ---

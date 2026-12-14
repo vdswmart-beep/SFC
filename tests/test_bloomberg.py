@@ -76,6 +76,8 @@ def test_workbook_layout(tmp_path: Path) -> None:
     build(path)
     book = load_workbook(path)
     assert book["Params"]["B13"].value == "EURP600N Index"
+    assert book["Params"]["B16"].value == "BICS_LEVEL_1_SECTOR_NAME"
+    assert book["Params"]["F2"].value == "Communications"
     members = book["Members"]
     assert members["A3"].value == '=BDS(Params!$B$13,"INDX_MWEIGHT_HIST","END_DATE_OVERRIDE="&A2)'
     assert members["D1"].value == "=EOMONTH(Params!$B$2,1)"
@@ -90,6 +92,7 @@ def test_macros_file() -> None:
     text = Path("bloomberg/ls_fund_macros.bas").read_text()
     assert text.startswith('Attribute VB_Name = "LsFund"')
     for name in ["FreezeValues", "UpdateUniverse", "FillTR", "FillPB", "FillROE",
-                 "FillBench", "AddNewMonths"]:
+                 "FillBench", "AddNewMonths", "UseBicsSectors"]:
         assert f"Public Sub {name}()" in text
     assert '"Currency=EUR"' in text
+    assert '"GICS_SECTOR_NAME"' not in text

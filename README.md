@@ -33,7 +33,8 @@ python tools/check_rules.py .
 the terminal: import the macros (Alt+F11, File > Import File), save as `.xlsm`, then follow its
 README sheet. The members come from `EURP600N Index` (Params!B13; benchmark B14, rate B15).
 - **FreezeValues** turns loaded Bloomberg cells into values: nothing is downloaded twice.
-- **UpdateUniverse** lists every ticker ever a member with its GICS sector (BDP).
+- **UpdateUniverse** lists every ticker ever a member with its BICS sector (BDP).
+- **UseBicsSectors** switches a workbook built before 14/12 from GICS to BICS sectors.
 - **FillTR / FillPB / FillROE / FillBench** request the full history of names with no data yet.
 - **AddNewMonths** adds only the missing month-ends: members, and one BDH of the new months
   under every series. Run it each month; a skipped month is caught up the next time.
@@ -66,7 +67,7 @@ First column = month-end date, then one column per ticker, unless stated.
 | `book_to_price.csv` | book equity / market value | 1 / `PX_TO_BOOK_RATIO` |
 | `roe.csv` | return on equity, decimal | `RETURN_COM_EQY` / 100 |
 | `member.csv` | 1 if in the index at that month-end | `INDX_MWEIGHT_HIST` on `SXXP Index` |
-| `sector.csv` | columns `ticker, sector` | `GICS_SECTOR_NAME` |
+| `sector.csv` | columns `ticker, sector` | `BICS_LEVEL_1_SECTOR_NAME` (today's) |
 | `bench.csv` | columns `date, bench, rf` | `SXXGR Index`, `EUR001M Index` |
 
 The fake data have no premium: every strategy should show about zero alpha on them, and

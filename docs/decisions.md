@@ -18,19 +18,20 @@ data snooping stays visible (guardrail of the thesis).
 | 9 | Factor D regression | In each sector and month, **at least 10 scored stocks**, ROE and log(P/B) **winsorized at 1 %/99 %**, negative book excluded | 5 stocks without winsorizing; pooled with sector dummies |
 | 10 | Build order | **Buy, then sell, then risk**, each short and simple; optimisation and theory later | |
 | 11 | Where | Built in a Claude Code cloud session, pushed to a private GitHub repository | |
-| 12 | First real data | **2-3 whole GICS sectors, about 100 names**, every member at each month-end (no survivorship bias inside them), 2001-12 to 2025-12; hold-out hidden in code | random 100 past members; 100 largest today |
+| 12 | First real data | **2-3 whole sectors, about 100 names**, every member at each month-end (no survivorship bias inside them), 2001-12 to 2025-12; hold-out hidden in code | random 100 past members; 100 largest today |
+| 13 | Sector classification (14/12) | **BICS level 1 for every name** (`BICS_LEVEL_1_SECTOR_NAME`): on the first load, GICS had no sector for 624 of the 1,655 tickers ever in EURP600N, mostly delisted ones (280 of 623 members in 2003); BICS answered for a delisted name tested | GICS with BICS mapped for the gaps; coverage test first |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the
 STOXX Europe 600 is not available to Martin; ticker in Params), every ticker ever a member with
-today's GICS sector, sector choice, then TR in EUR, P/B, ROE, benchmark and rf. Loaded values
+today's BICS sector, sector choice, then TR in EUR, P/B, ROE, benchmark and rf. Loaded values
 are frozen, and AddNewMonths downloads only the missing month-ends each month.
 Limits: today's sector over the whole history; delisted tickers may return #N/A; BDH of
 accounts gives the figure by fiscal period, hence the 3-month lag; the benchmark ticker
 (B14, EURP600N Index for now) is to confirm, ideally a gross return version.
 
 ### Factor D, as built in M1
-For each month t and GICS sector s, on index members with P/B > 0 and both figures lagged
+For each month t and sector s (BICS level 1), on index members with P/B > 0 and both figures lagged
 `FUND_LAG` = 3 months:
 - regress log(P/B) on ROE: log(P/B)_i = a_s + b_s x ROE_i + e_i;
 - valuation signal = -e_i (a stock below its sector's line is cheap for its ROE);

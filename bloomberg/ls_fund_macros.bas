@@ -10,6 +10,7 @@ Attribute VB_Name = "LsFund"
 ' Frozen values are never downloaded again.
 '
 '   First load:  (Members loads on opening) -> FreezeValues -> UpdateUniverse -> FreezeValues
+'                (a workbook from before 14/12: UseBicsSectors -> FreezeValues)
 '                -> choose sectors in Params -> FillTR -> FreezeValues -> FillPB -> FreezeValues
 '                -> FillROE -> FreezeValues -> FillBench -> FreezeValues -> save
 '   Every month: AddNewMonths -> FreezeValues -> UpdateUniverse -> FreezeValues
@@ -98,13 +99,46 @@ Public Sub UpdateUniverse()
                 If nextRow > UNIVERSE_LAST Then MsgBox "Universe full": Exit Sub
                 known(ticker) = True
                 uni.Cells(nextRow, 1).Value = ticker
-                uni.Cells(nextRow, 2).Formula = "=BDP(A" & nextRow & "&"" Equity"",""GICS_SECTOR_NAME"")"
+                uni.Cells(nextRow, 2).Formula = SectorFormula(nextRow)
                 nextRow = nextRow + 1
                 added = added + 1
             End If
         Next r
     Next c
     MsgBox added & " new tickers added to Universe. Wait for their sectors, then FreezeValues."
+End Sub
+
+Private Function SectorFormula(r As Long) As String
+    ' BDP of the sector of the ticker in Universe!A(r), with the field of Params!B16.
+    SectorFormula = "=BDP(A" & r & "&"" Equity"",Params!$B$16)"
+End Function
+
+Public Sub UseBicsSectors()
+    ' Switch to BICS sectors (Martin, 14/12): Params list and checks, one BDP per ticker.
+    Dim p As Worksheet, uni As Worksheet, names As Variant, i As Long, r As Long
+    Set p = Worksheets("Params")
+    Set uni = Worksheets("Universe")
+    p.Range("A16").Value = "Sector field"
+    p.Range("B16").Value = "BICS_LEVEL_1_SECTOR_NAME"
+    p.Range("A17").Value = "Tickers in Universe"
+    p.Range("B17").Formula = "=COUNTA(Universe!A2:A2501)"
+    p.Range("A18").Value = "Tickers without a sector"
+    p.Range("B18").Formula = "=COUNTIF(Universe!B2:B2501,""#N/A*"")"
+    p.Range("A19").Value = "Sector not in the list F2:F12 (must be 0)"
+    p.Range("B19").Formula = "=B17-B18-SUM(G2:G12)"
+    p.Range("F1").Value = "BICS sector"
+    names = Array("Communications", "Consumer Discretionary", "Consumer Staples", "Energy", _
+                  "Financials", "Health Care", "Industrials", "Materials", "Real Estate", _
+                  "Technology", "Utilities")
+    For i = 0 To UBound(names)
+        p.Cells(2 + i, 6).Value = names(i)
+    Next i
+    r = 2
+    Do While uni.Cells(r, 1).Value <> ""
+        uni.Cells(r, 2).Formula = SectorFormula(r)
+        r = r + 1
+    Loop
+    MsgBox (r - 2) & " sectors requested. Wait, then FreezeValues and check Params!B18:B19."
 End Sub
 
 Private Function CleanTicker(value As Variant) As String
