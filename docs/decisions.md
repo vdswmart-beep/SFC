@@ -1,0 +1,48 @@
+# Decisions and settings record
+
+Martin's decisions, in order. They override the brief (`docs/specs/intrinsic_value_factor_fund.md`)
+where the two differ. Every setting tried on the data is added to the log at the bottom, so that
+data snooping stays visible (guardrail of the thesis).
+
+## 08/12/2026: the draft model (KISS first, optimise later)
+| # | Topic | Decision | Options set aside |
+|---|---|---|---|
+| 1 | Fundamental factor | **D: P/B against ROE** in the backtest; residual income (B) in the report only | A value composite; C implied cost of capital |
+| 2 | Factors | **Minimal "SPICE core": valuation + quality**, 50/50 | thesis 4 factors; analyst-driven package |
+| 3 | ESG / stakeholder pillars | **Dropped** | ESG filter; small ESG tilt |
+| 4 | Consensus data | **Reported accounts only in the backtest**; current BEst EPS FY1-FY3 in the report, today's names only (Bloomberg daily data cap) | BEst history in the backtest |
+| 5 | Quality factor | **ROE only** (as in the thesis) | ROE + stability + leverage; Piotroski F-score |
+| 6 | Sell process | **Buffer**: enter in the top N, leave below rank 1.5 x N (LONG 45 -> 68; SHORT mirror 15 -> 23) | pure re-ranking; valuation target; thesis break; stop-loss; minimum holding |
+| 7 | Book | **Equitized, 45 LONG / 15 SHORT**, sector cap 20 % of each side | market-neutral pocket; 30/30 |
+| 8 | Rebalancing | **Monthly** | quarterly |
+| 9 | Factor D regression | In each sector and month, **at least 10 scored stocks**, ROE and log(P/B) **winsorized at 1 %/99 %**, negative book excluded | 5 stocks without winsorizing; pooled with sector dummies |
+| 10 | Build order | **Buy, then sell, then risk**, each short and simple; optimisation and theory later | |
+| 11 | Where | Built in a Claude Code cloud session, pushed to a private GitHub repository | |
+
+### Factor D, as built in M1
+For each month t and GICS sector s, on index members with P/B > 0 and both figures lagged
+`FUND_LAG` = 3 months:
+- regress log(P/B) on ROE: log(P/B)_i = a_s + b_s x ROE_i + e_i;
+- valuation signal = -e_i (a stock below its sector's line is cheap for its ROE);
+- z-score inside the sector, capped at +/-3.
+
+By construction of least squares, e_i is uncorrelated with ROE inside each sector and month, so
+the valuation and quality factors do not count the same information twice.
+
+## Milestones (one session, one commit each)
+| Step | Content | Status |
+|---|---|---|
+| M0 | Scaffold: config, fake data with no premium, CSV loader, first tests, rules checker, git | done |
+| M1 | Buy: factor D + ROE z-scores, 50/50 score, thesis selection rules, equal weights, beta hedge, costs, backtest, look-ahead test | |
+| M2 | Sell: the buffer; turnover and costs against plain re-ranking | |
+| M3 | Risk (simple): exposures, beta, sector nets, liquidity, historical VaR/CVaR, hard-to-borrow flag | |
+| M4 | Bloomberg: minimal extraction workbook, converter, coverage report | |
+| M5 | Evaluation on Bloomberg data, hold-out hidden; go or no-go with Martin | |
+| M6 | Report: residual income per company (value, upside, implied ROE, bear/base/bull) | |
+| M7 | The 2021-2025 hold-out, once | |
+| M8 | Monthly run (target book, trades, risk report, log); paper trading | |
+
+## Settings tried on real data (log)
+| Date | Data | Settings changed from config.py | Result kept? |
+|---|---|---|---|
+| | | | |
