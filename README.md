@@ -18,7 +18,7 @@ content, the thesis model `ls_backtest`, was removed with its history; it stays 
   converter with a coverage report). 11 tests pass; `tools/check_rules.py`: RULES OK.
 - Waiting: Martin's first load of `SXXP_ls_fund.xlsm` on the terminal.
 - Done: M1, the buy process, on fake data (`python main.py`): IR 0.03 and t-stat 0.13 over
-  2002-2020, as expected on data with no premium. 23 tests pass, including the look-ahead test.
+  2002-2020, as expected on data with no premium. 24 tests pass, including the look-ahead test; web app (3 pages).
 - Next: M2, the sell process (the buffer). Milestones and decisions: `docs/decisions.md`.
 
 ## Install and check
@@ -34,7 +34,12 @@ python tools/check_rules.py .
 python main.py                  # fake data (no premium: expect an IR close to 0), ~30 s
 python main.py data/bloomberg   # the CSV files written by bloomberg_to_csv.py
 ```
-It prints the summary of the main strategy (the hold-out 2021-2025 stays hidden while
+Web app: `streamlit run app.py` opens http://localhost:8501 in the browser (Ctrl+C to stop).
+Pages: How it works, Portfolio (LONGs and SHORTs of any month-end, lines per sector),
+Performance (summary, growth of 1, drawdown, monthly table). The sidebar picks the fake data or
+any folder of `data/` holding the CSV files.
+
+`main.py` prints the summary of the main strategy (the hold-out 2021-2025 stays hidden while
 `SHOW_HOLDOUT = False`) and the last book, and writes `output/summary.csv`, `monthly.csv`
 (pocket, costs, hedge, index, total fund) and `weights.csv`.
 
@@ -71,6 +76,8 @@ prints the coverage report.
 | `src/data.py` | reads the CSV files (the only contact with the data); monthly returns |
 | `src/fake.py` | fake data with the same shape as the Bloomberg files and no premium |
 | `src/export.py` | writes files (the only side effects) |
+| `app.py`, `app_pages/` | web app: data choice, How it works, Portfolio, Performance |
+| `tests/test_app.py` | every page of the app runs on the fake data |
 | `main.py` | command line: runs the model, prints the summary, writes output/ |
 | `model.py` | the model in one call; the only reader of config.py |
 | `src/signals.py` | P/B against ROE residuals, sector z-scores, the score |
