@@ -26,7 +26,7 @@ WEIGHT_QUALITY = 0.5            # weight of the quality factor (ROE) in the scor
 # --- Buy process (M1) ---
 N_LONG = 15                     # number of LONGs (test on ~100 names; 45 for the 600)
 N_SHORT = 5                     # number of SHORTs (test on ~100 names; 15 for the 600)
-MAX_SECTOR_SHARE = 0.20         # one sector holds at most this share of each side
+MAX_SECTOR_SHARE = 0.34         # share of each side one sector may hold (test on 3 sectors)
 EXCL_THRESHOLD = 1.0            # no LONG with a z below -1, no SHORT with a z above +1
 MIN_STOCKS_DATE = 50            # a month with fewer scored stocks is not invested
 
