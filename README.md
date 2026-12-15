@@ -9,10 +9,6 @@ original brief: `docs/specs/intrinsic_value_factor_fund.md`. Rules for Claude Co
 A personal project, public to share its findings. Data are never versioned: Bloomberg data
 are licensed, so only aggregate results are shared.
 
-The GitHub repository `vdswmart-beep/SFC` holds this project since 14/12/2026 (its earlier
-content, the thesis model `ls_backtest`, was removed with its history; it stays on Martin's Mac in
-`~/Finance Bro/SFC/ls_backtest`).
-
 ## Status (14/12/2026)
 - Done: M0 scaffold (config, fake data with no premium, CSV loader, tests) and the first
   Bloomberg extraction (two workbooks for about 100 names in 2-3 whole sectors, and the
