@@ -17,10 +17,11 @@ data snooping stays visible (guardrail of the thesis).
 | 8 | Rebalancing | **Monthly** | quarterly |
 | 9 | Factor D regression | In each sector and month, **at least 10 scored stocks**, ROE and log(P/B) **winsorized at 1 %/99 %**, negative book excluded | 5 stocks without winsorizing; pooled with sector dummies |
 | 10 | Build order | **Buy, then sell, then risk**, each short and simple; optimisation and theory later | |
-| 11 | Where | Built in a Claude Code cloud session, pushed to a private GitHub repository | |
+| 11 | Where | Built in a Claude Code cloud session, pushed to GitHub `vdswmart-beep/SFC` (public, 15/12) | |
 | 12 | First real data | **2-3 whole sectors, about 100 names**, every member at each month-end (no survivorship bias inside them), 2001-12 to 2025-12; hold-out hidden in code | random 100 past members; 100 largest today |
 | 13 | Sector classification (14/12) | **BICS level 1 for every name** (`BICS_LEVEL_1_SECTOR_NAME`): on the first load, GICS had no sector for 624 of the 1,655 tickers ever in EURP600N, mostly delisted ones (280 of 623 members in 2003); BICS answered for a delisted name tested | GICS with BICS mapped for the gaps; coverage test first |
 | 14 | Book size for the test on ~100 names (15/12) | **15 LONG / 5 SHORT** (as in the thesis); 45 / 15 stays the setting for the 600 names | a higher sector cap; both |
+| 15 | Status of the project (15/12) | **Personal, not tied to LFMP; the repository is public to share the findings**. Bloomberg data stay out of it (licence): findings in aggregate form only | private repository with LFMP approval (brief) |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the

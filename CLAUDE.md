@@ -52,10 +52,11 @@ milestones and the log of settings tried are in `docs/decisions.md`, which overr
     python tools/check_rules.py .
 
 ## Data rules (non-negotiable)
-- Never commit data: `data/` and `output/` are git-ignored. Bloomberg data are licensed, so the
-  GitHub repository stays private.
-- LFMP confidentiality: LFMP's written approval comes first; results are shown in aggregate
-  form, without proprietary parameters or raw licensed data in outputs, docs or commits.
+- A personal project, public on purpose to share Martin's findings (Martin, 15/12): the GitHub
+  repository `vdswmart-beep/SFC` is public. Not tied to LFMP.
+- Never commit data: `data/` and `output/` are git-ignored. Bloomberg data are licensed: no raw
+  Bloomberg data, data files or outputs holding them in commits, docs, the README or the app's
+  screenshots; findings are shared as aggregate results (statistics, charts of portfolio returns).
 - Bloomberg runs on Martin's Windows terminal through the Excel add-in; the analysis runs on his
   Mac. Data come in through an extraction workbook and a converter to CSV files, as in the
   thesis model.

@@ -6,7 +6,8 @@ factor (ROE) drive an equitized long/short book designed as in Martin's master's
 sell rule (a buffer) and a simple risk layer. Martin's decisions: `docs/decisions.md`. The
 original brief: `docs/specs/intrinsic_value_factor_fund.md`. Rules for Claude Code: `CLAUDE.md`.
 
-Data are never versioned: Bloomberg data are licensed.
+A personal project, public to share its findings. Data are never versioned: Bloomberg data
+are licensed, so only aggregate results are shared.
 
 The GitHub repository `vdswmart-beep/SFC` holds this project since 14/12/2026 (its earlier
 content, the thesis model `ls_backtest`, was removed with its history; it stays on Martin's Mac in

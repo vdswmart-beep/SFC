@@ -5,7 +5,8 @@ The thesis model (`docs/context/thesis_model_README.md`) is the reference for th
 design and the lessons, not code to reuse. The choices marked **[Martin]** are his to make before
 the code that depends on them; everything else is a proposal to challenge.
 **Update 08/12/2026:** Martin's decisions are in `docs/decisions.md` and override this brief
-(draft = valuation + quality, no ESG, reported accounts only in the backtest).
+(draft = valuation + quality, no ESG, reported accounts only in the backtest;
+personal project, public repository, not tied to LFMP).
 
 ## 1. The goal
 1. **The intrinsic value of each STOXX Europe 600 company.** "SPICE-lite": a stakeholder score

@@ -24,7 +24,7 @@ There is no code yet: Claude Code writes it from scratch, milestone by milestone
 
 ## Option B: a Claude Code project in the cloud (parallel threads, followed from your phone)
 Claude Code Projects (a public beta) run each task as a cloud thread on a GitHub repository.
-1. Push `ls_fund` to a private GitHub repository and install the Claude GitHub App on it.
+1. The code is on GitHub (`vdswmart-beep/SFC`, public); install the Claude GitHub App on it.
 2. At claude.ai/code, or in the desktop app's Code tab: Projects, then New project, with the
    repository as its context.
 3. Project settings > Memory > Project instructions: paste
