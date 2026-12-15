@@ -47,9 +47,9 @@ any folder of `data/` holding the CSV files.
 1. Signals, each month, on index members, accounts lagged 3 months: valuation = minus the
    residual of log(P/B) on ROE inside the sector (winsorized 1 %, 10 stocks at least); quality =
    ROE. Both become z-scores inside the sector, capped at +/-3; score = 50/50.
-2. Book: all scored stocks ranked together; the 45 best LONG and the 15 worst SHORT, at most
+2. Book: all scored stocks ranked together; the 15 best LONG and the 5 worst SHORT (45 / 15 for the 600 names), at most
    20 % of a side per sector, a LONG above its sector's average and a SHORT below, no LONG with
-   a z below -1 and no SHORT with a z above +1; each line 1/45. A month with fewer than 50
+   a z below -1 and no SHORT with a z above +1; each line 1/15. A month with fewer than 50
    scored stocks is not invested.
 3. Fund: index (futures) + pocket. The pocket's net weight is offset by selling the index; its
    own beta over the past 36 months (12 at least) is hedged the next month; costs: 10 bps per

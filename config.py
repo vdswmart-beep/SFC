@@ -24,14 +24,14 @@ WEIGHT_VALUE = 0.5              # weight of the valuation factor (P/B against RO
 WEIGHT_QUALITY = 0.5            # weight of the quality factor (ROE) in the score
 
 # --- Buy process (M1) ---
-N_LONG = 45                     # number of LONGs
-N_SHORT = 15                    # number of SHORTs
+N_LONG = 15                     # number of LONGs (test on ~100 names; 45 for the 600)
+N_SHORT = 5                     # number of SHORTs (test on ~100 names; 15 for the 600)
 MAX_SECTOR_SHARE = 0.20         # one sector holds at most this share of each side
 EXCL_THRESHOLD = 1.0            # no LONG with a z below -1, no SHORT with a z above +1
 MIN_STOCKS_DATE = 50            # a month with fewer scored stocks is not invested
 
 # --- Sell process (M2) ---
-BUFFER_MULT = 1.5               # a LONG leaves below rank 1.5 x N_LONG (68), a SHORT mirrors it
+BUFFER_MULT = 1.5               # a LONG leaves below rank 1.5 x N_LONG, a SHORT mirrors it
 
 # --- Book, hedge and costs ---
 STRUCTURE = "equitized"         # index futures + beta-hedged long/short pocket
