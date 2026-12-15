@@ -23,6 +23,7 @@ data snooping stays visible (guardrail of the thesis).
 | 14 | Book size for the test on ~100 names (15/12) | **15 LONG / 5 SHORT** (as in the thesis); 45 / 15 stays the setting for the 600 names | a higher sector cap; both |
 | 15 | Status of the project (15/12) | **Personal, not tied to LFMP; the repository is public to share the findings**. Bloomberg data stay out of it (licence): findings in aggregate form only | private repository with LFMP approval (brief) |
 | 16 | Sector cap for the test on 3 sectors (15/12) | **34 % of each side per sector**: 5 LONG per sector (15 on 3 sectors) but 1 SHORT per sector (3 SHORTs on 3 sectors, not 5); 20 % stays the setting for the 600 names | 40 % (6 LONG, 2 SHORT per sector) |
+| 17 | Sector cap for the test on 3 sectors, revised (15/12) | **40 % of each side per sector**: 6 LONG and 2 SHORT per sector, so 15 LONG / 5 SHORT on 3 sectors (34 % gave only 3 SHORTs); 20 % stays the setting for the 600 names | 34 % |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the

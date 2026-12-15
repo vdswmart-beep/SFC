@@ -49,7 +49,8 @@ any folder of `data/` holding the CSV files.
    residual of log(P/B) on ROE inside the sector (winsorized 1 %, 10 stocks at least); quality =
    ROE. Both become z-scores inside the sector, capped at +/-3; score = 50/50.
 2. Book: all scored stocks ranked together; the 15 best LONG and the 5 worst SHORT (45 / 15 for the 600 names), at most
-   34 % of a side per sector (20 % for the 600 names), a LONG above its sector's average and a SHORT below, no LONG with
+   40 % of a side per sector (20 % for the 600 names), a LONG above its sector's average
+   and a SHORT below, no LONG with
    a z below -1 and no SHORT with a z above +1; each line 1/15. A month with fewer than 50
    scored stocks is not invested.
 3. Fund: index (futures) + pocket. The pocket's net weight is offset by selling the index; its
