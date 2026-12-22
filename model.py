@@ -33,7 +33,7 @@ def run_model(data: dict) -> dict:
     weights = build_weights(scores["score"], [scores[name] for name in config.FACTORS],
                             data["sector"], config.N_LONG, config.N_SHORT,
                             config.MAX_SECTOR_SHARE, config.EXCL_THRESHOLD,
-                            config.MIN_STOCKS_DATE)
+                            config.MIN_STOCKS_DATE, config.BUFFER_MULT)
     bench = data["bench"]["bench"]
     table = run_backtest(weights, returns, bench / bench.shift(1) - 1,
                          config.TC_BPS, config.BORROW_BPS_YR, config.BETA_WINDOW,

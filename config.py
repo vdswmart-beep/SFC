@@ -41,7 +41,7 @@ EXCL_THRESHOLD = 1.0            # no LONG with a z below -1, no SHORT with a z a
 MIN_STOCKS_DATE = 50            # a month with fewer scored stocks is not invested
 
 # --- Sell process (M2) ---
-BUFFER_MULT = 1.5               # a LONG leaves below rank 1.5 x N_LONG, a SHORT mirrors it
+BUFFER_MULT = 1.5               # a held LONG stays within rank 1.5 x N_LONG; SHORT mirror
 
 # --- Book, hedge and costs ---
 STRUCTURE = "equitized"         # index futures + beta-hedged long/short pocket

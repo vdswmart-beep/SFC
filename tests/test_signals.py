@@ -68,3 +68,25 @@ def test_too_few_stocks_not_invested() -> None:
     score = pd.Series([1.0, 2.0], index=["A", "B"])
     sector = pd.Series(["X", "X"], index=["A", "B"])
     assert (book_at_date(score, [], sector, 1, 1, 1.0, 1.0, 50) == 0).all()
+
+
+def test_buffer_by_hand() -> None:
+    """Scores A 4 > B 3 > ... > H -3, one sector; last month LONG C and D, SHORT G.
+
+    2 LONGs, buffer 1.5: C (rank 3 <= 3) stays, D (rank 4) leaves, A fills the slot: C, A.
+    Plain re-ranking (buffer 1): A, B. Buffer 2 (limit 4): C and D both stay. 1 SHORT: G
+    (rank 2) leaves at buffer 1.5 (limit floor(1.5) = 1) and stays at buffer 2 (limit 2).
+    """
+    tickers = list("ABCDEFGH")
+    score = pd.Series([4.0, 3, 2, 1, 0, -1, -2, -3], index=tickers)
+    sector = pd.Series(["S"] * 8, index=tickers)
+    previous = pd.Series([0, 0, 0.5, 0.5, 0, 0, -0.5, 0], index=tickers)
+
+    def held(buffer: float) -> tuple[list[str], list[str]]:
+        """Return the LONGs (sorted) and the SHORTs for one buffer."""
+        w = book_at_date(score, [], sector, 2, 1, 1.0, 10.0, 6, previous, buffer)
+        return sorted(w.index[w > 0]), list(w.index[w < 0])
+
+    assert held(1.5) == (["A", "C"], ["H"])
+    assert held(1.0) == (["A", "B"], ["H"])
+    assert held(2.0) == (["C", "D"], ["G"])

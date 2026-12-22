@@ -61,12 +61,31 @@ For each month t and sector s (BICS level 1), on index members with P/B > 0 and 
 By construction of least squares, e_i is uncorrelated with ROE inside each sector and month, so
 the valuation and quality factors do not count the same information twice.
 
+### The sell rule, as built in M2 (22/12)
+Each month, a LONG held last month stays while its rank among all scored stocks is within
+BUFFER_MULT x N_LONG (1.5 x 15 = 22) and it still passes the buy rules (above its sector's
+mean, exclusion, sector cap); the freed slots go to the best new names. SHORTs mirror it from
+the bottom (1.5 x 5 = 7). BUFFER_MULT = 1 is plain re-ranking.
+On fake data (no premium), 2003-02 to 2020-12:
+
+| Buffer | Turnover x/yr | Costs %/yr | LONGs kept per month | IR | t-stat |
+|---|---|---|---|---|---|
+| 1.0 (plain re-ranking) | 8.25 | 0.99 | 11.1 of 15 | 0.02 | 0.08 |
+| **1.5 (the setting)** | 5.80 | 0.75 | 12.3 of 15 | 0.17 | 0.73 |
+| 2.0 | 4.05 | 0.57 | 13.1 of 15 | 0.18 | 0.75 |
+
+The cost saving is real; the IR gap is noise (t < 1 on data with no premium).
+Limits: a held name breaking a buy rule (moving below its sector's mean, a z beyond the
+exclusion threshold) leaves at once, whatever its rank; floor(1.5 x 5) = 7 gives the SHORTs a
+narrower buffer than the LONGs in names; a wider buffer keeps names whose signal has faded,
+which only real data can price.
+
 ## Milestones (one session, one commit each)
 | Step | Content | Status |
 |---|---|---|
 | M0 | Scaffold: config, fake data with no premium, CSV loader, first tests, rules checker, git | done |
 | M1 | Buy: factor D + ROE z-scores, 50/50 score, thesis selection rules, equal weights, beta hedge, costs, backtest, look-ahead test | done 14/12 (fake data: IR 0.03) |
-| M2 | Sell: the buffer; turnover and costs against plain re-ranking | |
+| M2 | Sell: the buffer; turnover and costs against plain re-ranking | done 22/12 (fake data: turnover 8.3 -> 5.8x/yr) |
 | M3 | Risk (simple): exposures, beta, sector nets, liquidity, historical VaR/CVaR, hard-to-borrow flag | |
 | M4 | Bloomberg: minimal extraction workbook, converter, coverage report | |
 | M5 | Evaluation on Bloomberg data, hold-out hidden; go or no-go with Martin | |

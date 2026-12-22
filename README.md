@@ -21,7 +21,9 @@ are licensed, so only aggregate results are shared.
   low volatility from the TR; IR 0.02, t-stat 0.10 on fake data. Six extra fields (P/E,
   EV/EBITDA, dividend yield, net income, cash from operations, total assets) join the workbook
   for the next signals, tested one at a time. 29 tests pass.
-- Next: M2, the sell process (the buffer). Milestones and decisions: `docs/decisions.md`.
+- Done (22/12): M2, the sell process (buffer 1.5 x N): turnover 8.3 -> 5.8x a year and costs
+  0.99 -> 0.75 %/yr against plain re-ranking on fake data. 30 tests pass.
+- Next: M3, the risk report. Milestones and decisions: `docs/decisions.md`.
 
 ## Install and check
 ```bash
@@ -45,7 +47,7 @@ any folder of `data/` holding the CSV files.
 `SHOW_HOLDOUT = False`) and the last book, and writes `output/summary.csv`, `monthly.csv`
 (pocket, costs, hedge, index, total fund) and `weights.csv`.
 
-## The model (M1, the buy process)
+## The model (M1 buy process, M2 sell process)
 1. Signals, each month, on index members, accounts lagged 3 months, in a tree (`config.FACTORS`):
    - Value 50 %: accounting = minus the residual of log(P/B) on ROE inside the sector
      (winsorized 1 %, 10 stocks at least);
@@ -56,7 +58,9 @@ any folder of `data/` holding the CSV files.
 2. Book: all scored stocks ranked together; the 15 best LONG and the 5 worst SHORT (45 / 15 for the 600 names), at most
    40 % of a side per sector (20 % for the 600 names), a LONG above its sector's average
    and a SHORT below, no LONG with
-   a z below -1 and no SHORT with a z above +1; each line 1/15. A month with fewer than 50
+   a z below -1 and no SHORT with a z above +1; each line 1/15. Sell rule (buffer): a LONG
+   held last month stays while it ranks within the best 1.5 x 15 = 22 and still passes these
+   rules; the freed slots go to the best new names; SHORTs mirror it (1.5 x 5 = 7). A month with fewer than 50
    scored stocks is not invested.
 3. Fund: index (futures) + pocket. The pocket's net weight is offset by selling the index; its
    own beta over the past 36 months (12 at least) is hedged the next month; costs: 10 bps per
@@ -92,7 +96,7 @@ prints the coverage report.
 | `model.py` | the model in one call; the only reader of config.py |
 | `src/signals.py` | raw signals: P/B against ROE, ROE, low volatility, momentum |
 | `src/scores.py` | sector z-scores and the factor tree: sub-factors, factors, score |
-| `src/portfolio.py` | LONGs and SHORTs: ranking, sector cap, exclusion, weights |
+| `src/portfolio.py` | LONGs and SHORTs: ranking, sector cap, exclusion, buffer, weights |
 | `src/backtest.py` | pocket net of costs, index offset, beta hedge, total fund |
 | `src/metrics.py` | active return, TE, IR, t-stat, drawdown, beta, turnover, Sharpe |
 | `tests/test_signals.py` | residuals, z-scores and selection rules by hand |

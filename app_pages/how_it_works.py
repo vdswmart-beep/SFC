@@ -31,6 +31,9 @@ accounts lagged {config.FUND_LAG} months). `src/signals.py`, `src/scores.py`
   worst SHORT; at most {config.MAX_SECTOR_SHARE:.0%} of a side in one sector.
 - A LONG scores above its sector's average, a SHORT below; no LONG with a z below
   -{config.EXCL_THRESHOLD:g}, no SHORT with a z above +{config.EXCL_THRESHOLD:g}.
+- Sell rule (buffer): a LONG held last month stays while it ranks within the best
+  {config.BUFFER_MULT:g} x {config.N_LONG} and still passes the rules above; the freed slots go
+  to the best new names. SHORTs mirror it from the bottom.
 - Every line weighs 1/{config.N_LONG}; a month with fewer than {config.MIN_STOCKS_DATE} scored
   stocks is not invested.
 
@@ -40,6 +43,6 @@ offset by selling the index; its own beta over the past {config.BETA_WINDOW} mon
 turnover, {config.BORROW_BPS_YR} bps a year on the SHORTs. Weights set at the end of month t
 earn the return from t to t+1.
 
-**Not built yet**: the sell rule (buffer at {config.BUFFER_MULT:g} x N, M2) and the risk
-report (M3). Hold-out from {config.HOLDOUT_START}: {"shown" if config.SHOW_HOLDOUT else "hidden"}.
+**Not built yet**: the risk report (M3).
+Hold-out from {config.HOLDOUT_START}: {"shown" if config.SHOW_HOLDOUT else "hidden"}.
 """)
