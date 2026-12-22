@@ -47,7 +47,7 @@ any folder of `data/` holding the CSV files.
 
 `main.py` prints the summary of the main strategy (the hold-out 2021-2025 stays hidden while
 `SHOW_HOLDOUT = False`) and the last book, and writes `output/summary.csv`, `monthly.csv`
-(pocket, costs, hedge, index, total fund) `weights.csv` and `risk.csv` (the risk report).
+(pocket, costs, hedge, index, total fund), `weights.csv` and `risk.csv` (the risk report).
 
 ## The model (M1 buy, M2 sell, M3 risk)
 1. Signals, each month, on index members, accounts lagged 3 months, in a tree (`config.FACTORS`):
