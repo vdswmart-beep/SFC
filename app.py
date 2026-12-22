@@ -12,5 +12,6 @@ page = st.navigation([
     st.Page("app_pages/how_it_works.py", title="How it works", icon=":material/menu_book:"),
     st.Page("app_pages/portfolio.py", title="Portfolio", icon=":material/list:"),
     st.Page("app_pages/performance.py", title="Performance", icon=":material/show_chart:"),
+    st.Page("app_pages/risk.py", title="Risk", icon=":material/shield:"),
 ])
 page.run()

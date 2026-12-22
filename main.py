@@ -37,6 +37,10 @@ def main(folder: str | None) -> None:
         shown = f"{value:.2f}" if isinstance(value, float) else value
         print(f"  {key:28} {shown}")
     print(last_book(result, data))
+    print("Risk report (pocket returns of the evaluation window):")
+    for key, value in result["risk"].items():
+        shown = f"{value:.2f}" if isinstance(value, float) else value
+        print(f"  {key:34} {shown}")
     print(f"CSV files written to {write_results(result, 'output')}")
 
 

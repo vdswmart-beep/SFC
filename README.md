@@ -23,7 +23,9 @@ are licensed, so only aggregate results are shared.
   for the next signals, tested one at a time. 29 tests pass.
 - Done (22/12): M2, the sell process (buffer 1.5 x N): turnover 8.3 -> 5.8x a year and costs
   0.99 -> 0.75 %/yr against plain re-ranking on fake data. 30 tests pass.
-- Next: M3, the risk report. Milestones and decisions: `docs/decisions.md`.
+- Done (22/12): M3, the risk report (core): exposures, sector nets, past beta, historical
+  VaR / CVaR 95 % of the pocket; Risk page in the app, `output/risk.csv`. 34 tests pass.
+- Next: Martin's full Bloomberg load, then M5, the evaluation on real data. Milestones and decisions: `docs/decisions.md`.
 
 ## Install and check
 ```bash
@@ -40,14 +42,14 @@ python main.py data/bloomberg   # the CSV files written by bloomberg_to_csv.py
 ```
 Web app: `streamlit run app.py` opens http://localhost:8501 in the browser (Ctrl+C to stop).
 Pages: How it works, Portfolio (LONGs and SHORTs of any month-end, lines per sector),
-Performance (summary, growth of 1, drawdown, monthly table). The sidebar picks the fake data or
+Performance (summary, growth of 1, drawdown, monthly table), Risk (the risk report). The sidebar picks the fake data or
 any folder of `data/` holding the CSV files.
 
 `main.py` prints the summary of the main strategy (the hold-out 2021-2025 stays hidden while
 `SHOW_HOLDOUT = False`) and the last book, and writes `output/summary.csv`, `monthly.csv`
-(pocket, costs, hedge, index, total fund) and `weights.csv`.
+(pocket, costs, hedge, index, total fund) `weights.csv` and `risk.csv` (the risk report).
 
-## The model (M1 buy process, M2 sell process)
+## The model (M1 buy, M2 sell, M3 risk)
 1. Signals, each month, on index members, accounts lagged 3 months, in a tree (`config.FACTORS`):
    - Value 50 %: accounting = minus the residual of log(P/B) on ROE inside the sector
      (winsorized 1 %, 10 stocks at least);
@@ -65,6 +67,10 @@ any folder of `data/` holding the CSV files.
 3. Fund: index (futures) + pocket. The pocket's net weight is offset by selling the index; its
    own beta over the past 36 months (12 at least) is hedged the next month; costs: 10 bps per
    unit of turnover and 50 bps a year on the SHORTs. Weights set at t earn t to t+1.
+4. Risk report of the last book: number of names, gross and net weight, net weight per sector
+   (and the largest), the pocket's past beta before the hedge, historical VaR and CVaR at 95 %
+   of its monthly returns (evaluation window only) and its worst month. Not covered:
+   liquidity and hard-to-borrow names.
 
 ## Bloomberg extraction (2-3 whole sectors, about 100 names)
 `bloomberg/SXXP_ls_fund.xlsx` (formulas only) and `bloomberg/ls_fund_macros.bas` (macros). On
@@ -90,7 +96,7 @@ prints the coverage report.
 | `src/data.py` | reads the CSV files (the only contact with the data); monthly returns |
 | `src/fake.py` | fake data with the same shape as the Bloomberg files and no premium |
 | `src/export.py` | writes files (the only side effects) |
-| `app.py`, `app_pages/` | web app: data choice, How it works, Portfolio, Performance |
+| `app.py`, `app_pages/` | web app: data choice, How it works, Portfolio, Performance, Risk |
 | `tests/test_app.py` | every page of the app runs on the fake data |
 | `main.py` | command line: runs the model, prints the summary, writes output/ |
 | `model.py` | the model in one call; the only reader of config.py |
@@ -98,9 +104,11 @@ prints the coverage report.
 | `src/scores.py` | sector z-scores and the factor tree: sub-factors, factors, score |
 | `src/portfolio.py` | LONGs and SHORTs: ranking, sector cap, exclusion, buffer, weights |
 | `src/backtest.py` | pocket net of costs, index offset, beta hedge, total fund |
+| `src/risk.py` | exposures, sector nets, historical VaR / CVaR, the risk snapshot |
 | `src/metrics.py` | active return, TE, IR, t-stat, drawdown, beta, turnover, Sharpe |
 | `tests/test_signals.py` | residuals, z-scores and selection rules by hand |
 | `tests/test_scores.py` | momentum, volatility and the factor tree by hand |
+| `tests/test_risk.py` | exposures, sector nets, VaR / CVaR by hand |
 | `tests/test_backtest.py` | pocket, offset, beta, drawdown by hand; the look-ahead test |
 | `src/bloomberg.py` | layout of the extraction workbooks; parses their saved values |
 | `src/convert.py` | parsed workbook -> the data sets; coverage by year |

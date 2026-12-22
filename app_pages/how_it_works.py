@@ -43,6 +43,8 @@ offset by selling the index; its own beta over the past {config.BETA_WINDOW} mon
 turnover, {config.BORROW_BPS_YR} bps a year on the SHORTs. Weights set at the end of month t
 earn the return from t to t+1.
 
-**Not built yet**: the risk report (M3).
+**4. Risk** (`src/risk.py`, Risk page): gross and net weight, net weight per sector, the
+pocket's past beta before the hedge, historical VaR and CVaR at {config.VAR_LEVEL:.0%} of its
+monthly returns. Not covered: liquidity and hard-to-borrow names.
 Hold-out from {config.HOLDOUT_START}: {"shown" if config.SHOW_HOLDOUT else "hidden"}.
 """)

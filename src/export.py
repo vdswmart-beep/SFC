@@ -18,10 +18,11 @@ def write_data(data: dict, folder: str | Path) -> None:
 
 
 def write_results(result: dict, folder: str | Path) -> Path:
-    """Write the summary, the monthly table and the weights of a run as CSV files."""
+    """Write the summary, the risk report, the monthly table and the weights of a run."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     pd.Series(result["summary"]).to_csv(folder / "summary.csv", header=["value"])
+    pd.Series(result["risk"]).to_csv(folder / "risk.csv", header=["value"])
     result["window"].to_csv(folder / "monthly.csv", index_label="date")
     held = result["weights"].loc[:, (result["weights"] != 0).any()]
     held.to_csv(folder / "weights.csv", index_label="date")

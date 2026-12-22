@@ -28,6 +28,7 @@ data snooping stays visible (guardrail of the thesis).
 | 19 | Factor weights (22/12) | **Value 50 %, Quality 25 %, Sentiment 25 %**: keeps the SPICE emphasis on valuation. A fixed tilt, logged as a setting | equal thirds |
 | 20 | Fields for the next signals (22/12) | **Loaded now**, with TR, P/B and ROE, in one load: P/E, EV/EBITDA, dividend yield, net income, cash from operations, total assets (sheets PE, EVEBITDA, DY, NI, CFO, TA; field names confirmed with FLDS by Martin, 22/12). Not used by the model until each signal is tested | load later |
 | 21 | Sell rule details (22/12) | **A held name that breaks a buy rule leaves at once**, whatever its rank (below its sector's mean, beyond the exclusion threshold, sector cap); SHORTs mirror the LONG buffer (not objected to) | keep it while inside the buffer |
+| 22 | Scope of M3, the risk report (22/12) | **Core only**, with the data already loaded: exposures (names, gross, net), net weight per sector, the pocket's past beta before the hedge, historical VaR and CVaR at 95 % of its monthly returns, worst month. Liquidity (needs volume data and a fund size) and hard-to-borrow (no history on Bloomberg Excel) left out; the 50 bps/yr borrow cost stays the proxy | core plus liquidity (a volume sheet in the workbook) |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the
@@ -86,7 +87,7 @@ which only real data can price.
 | M0 | Scaffold: config, fake data with no premium, CSV loader, first tests, rules checker, git | done |
 | M1 | Buy: factor D + ROE z-scores, 50/50 score, thesis selection rules, equal weights, beta hedge, costs, backtest, look-ahead test | done 14/12 (fake data: IR 0.03) |
 | M2 | Sell: the buffer; turnover and costs against plain re-ranking | done 22/12 (fake data: turnover 8.3 -> 5.8x/yr) |
-| M3 | Risk (simple): exposures, beta, sector nets, liquidity, historical VaR/CVaR, hard-to-borrow flag | |
+| M3 | Risk (simple): exposures, beta, sector nets, liquidity, historical VaR/CVaR, hard-to-borrow flag | done 22/12, core only (decision 22): fake data VaR 95 % 5.2 %, CVaR 6.2 % a month |
 | M4 | Bloomberg: minimal extraction workbook, converter, coverage report | |
 | M5 | Evaluation on Bloomberg data, hold-out hidden; go or no-go with Martin | |
 | M6 | Report: residual income per company (value, upside, implied ROE, bear/base/bull) | |

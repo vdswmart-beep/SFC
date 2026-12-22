@@ -5,10 +5,11 @@ Only this file reads config.py; src/ gets every parameter as an argument.
 import pandas as pd
 
 import config
-from src.backtest import run_backtest
+from src.backtest import past_beta, run_backtest
 from src.data import monthly_returns
 from src.metrics import summary
 from src.portfolio import build_weights
+from src.risk import risk_snapshot
 from src.scores import factor_tree
 from src.signals import raw_signals
 
@@ -40,5 +41,8 @@ def run_model(data: dict) -> dict:
                          config.BETA_MIN)
     window = evaluation_window(table, config.SHOW_HOLDOUT, config.HOLDOUT_START)
     rf = data["bench"]["rf"].shift(1).reindex(window.index).fillna(0.0) / 100 / 12
+    beta = past_beta(table["before_hedge"], table["index"], config.BETA_WINDOW, config.BETA_MIN)
+    risk = risk_snapshot(weights.iloc[-1], data["sector"], window["pocket"],
+                         float(beta.iloc[-1]), config.VAR_LEVEL)
     return {"scores": scores, "weights": weights, "table": table, "window": window,
-            "summary": summary(window, rf) if len(window) > 1 else {}}
+            "summary": summary(window, rf) if len(window) > 1 else {}, "risk": risk}

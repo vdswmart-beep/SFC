@@ -43,6 +43,9 @@ MIN_STOCKS_DATE = 50            # a month with fewer scored stocks is not invest
 # --- Sell process (M2) ---
 BUFFER_MULT = 1.5               # a held LONG stays within rank 1.5 x N_LONG; SHORT mirror
 
+# --- Risk report (M3) ---
+VAR_LEVEL = 0.95                # historical VaR and CVaR of the pocket's monthly returns
+
 # --- Book, hedge and costs ---
 STRUCTURE = "equitized"         # index futures + beta-hedged long/short pocket
 REBALANCE_MONTHS = 1            # rebalancing every month
