@@ -26,7 +26,7 @@ README = [
     "     (one a day if the daily limit bites: run the same Fill macro again, it only",
     "     requests the names still empty). Save.",
     "  4b. Next signals (tested one at a time later): FillPE, FillEVEBITDA, FillDY, FillNI,",
-    "     FillCFO, FillTA, each then FreezeValues. Check each field in row 2 with FLDS first.",
+    "     FillCFO, FillTA, each then FreezeValues. Fields confirmed with FLDS (22/12).",
     "     A workbook built before 22/12: run AddFieldSheets once to add these six sheets.",
     "  5. Run AddNewMonths (adds 2026 up to last month), wait, FreezeValues, save, send.",
     "",

@@ -16,7 +16,7 @@ UNIVERSE_ROWS = 2500            # rows for the tickers ever a member (Universe s
 CORE_FIELDS = {"TR": "TOT_RETURN_INDEX_GROSS_DVDS", "PB": "PX_TO_BOOK_RATIO",
                "ROE": "RETURN_COM_EQY"}
 # Fields for the next fundamental signals (Martin, 22/12: loaded now, tested one at a time).
-# Names from memory: to confirm with FLDS on the terminal before the load.
+# Field names confirmed with FLDS on the terminal by Martin (22/12).
 EXTRA_FIELDS = {"PE": "PE_RATIO", "EVEBITDA": "EV_TO_T12M_EBITDA", "DY": "EQY_DVD_YLD_12M",
                 "NI": "NET_INCOME", "CFO": "CF_CASH_FROM_OPER", "TA": "BS_TOT_ASSET"}
 FIELDS = {**CORE_FIELDS, **EXTRA_FIELDS}

@@ -248,7 +248,7 @@ Public Sub AddFieldSheets()
             added = added + 1
         End If
     Next pair
-    MsgBox added & " field sheets added. Check each field name in row 2 with FLDS, then Fill."
+    MsgBox added & " field sheets added. Then run FillPE, FillEVEBITDA, FillDY, FillNI, FillCFO, FillTA."
 End Sub
 
 Private Sub FillEmptyBlocks(ws As Worksheet, Optional tell As Boolean = True)

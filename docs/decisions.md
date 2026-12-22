@@ -26,7 +26,7 @@ data snooping stays visible (guardrail of the thesis).
 | 17 | Sector cap for the test on 3 sectors, revised (15/12) | **40 % of each side per sector**: 6 LONG and 2 SHORT per sector, so 15 LONG / 5 SHORT on 3 sectors (34 % gave only 3 SHORTs); 20 % stays the setting for the 600 names | 34 % |
 | 18 | Signal structure, inspired by Quoniam (22/12) | **Path 3**: a factor -> sub-factor -> signal tree, equal weights inside each level. Built now: Value / accounting (P/B against ROE), Quality / profitability (ROE) and safety (low volatility, 36 months), Sentiment / price (momentum 12-1). Then one fundamental sub-factor at a time, kept only if its rank IC holds (t near 3) before the hold-out | path 1 (price signals only), path 2 (fundamentals only); AI weighting and about 60 signals ruled out (data snooping on ~100 names) |
 | 19 | Factor weights (22/12) | **Value 50 %, Quality 25 %, Sentiment 25 %**: keeps the SPICE emphasis on valuation. A fixed tilt, logged as a setting | equal thirds |
-| 20 | Fields for the next signals (22/12) | **Loaded now**, with TR, P/B and ROE, in one load: P/E, EV/EBITDA, dividend yield, net income, cash from operations, total assets (sheets PE, EVEBITDA, DY, NI, CFO, TA). Not used by the model until each signal is tested | load later |
+| 20 | Fields for the next signals (22/12) | **Loaded now**, with TR, P/B and ROE, in one load: P/E, EV/EBITDA, dividend yield, net income, cash from operations, total assets (sheets PE, EVEBITDA, DY, NI, CFO, TA; field names confirmed with FLDS by Martin, 22/12). Not used by the model until each signal is tested | load later |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the
