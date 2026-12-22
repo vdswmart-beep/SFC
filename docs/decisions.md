@@ -24,6 +24,9 @@ data snooping stays visible (guardrail of the thesis).
 | 15 | Status of the project (15/12) | **Personal, not tied to LFMP; the repository is public to share the findings**. Bloomberg data stay out of it (licence): findings in aggregate form only | private repository with LFMP approval (brief) |
 | 16 | Sector cap for the test on 3 sectors (15/12) | **34 % of each side per sector**: 5 LONG per sector (15 on 3 sectors) but 1 SHORT per sector (3 SHORTs on 3 sectors, not 5); 20 % stays the setting for the 600 names | 40 % (6 LONG, 2 SHORT per sector) |
 | 17 | Sector cap for the test on 3 sectors, revised (15/12) | **40 % of each side per sector**: 6 LONG and 2 SHORT per sector, so 15 LONG / 5 SHORT on 3 sectors (34 % gave only 3 SHORTs); 20 % stays the setting for the 600 names | 34 % |
+| 18 | Signal structure, inspired by Quoniam (22/12) | **Path 3**: a factor -> sub-factor -> signal tree, equal weights inside each level. Built now: Value / accounting (P/B against ROE), Quality / profitability (ROE) and safety (low volatility, 36 months), Sentiment / price (momentum 12-1). Then one fundamental sub-factor at a time, kept only if its rank IC holds (t near 3) before the hold-out | path 1 (price signals only), path 2 (fundamentals only); AI weighting and about 60 signals ruled out (data snooping on ~100 names) |
+| 19 | Factor weights (22/12) | **Value 50 %, Quality 25 %, Sentiment 25 %**: keeps the SPICE emphasis on valuation. A fixed tilt, logged as a setting | equal thirds |
+| 20 | Fields for the next signals (22/12) | **Loaded now**, with TR, P/B and ROE, in one load: P/E, EV/EBITDA, dividend yield, net income, cash from operations, total assets (sheets PE, EVEBITDA, DY, NI, CFO, TA). Not used by the model until each signal is tested | load later |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the
@@ -33,6 +36,20 @@ are frozen, and AddNewMonths downloads only the missing month-ends each month.
 Limits: today's sector over the whole history; delisted tickers may return #N/A; BDH of
 accounts gives the figure by fiscal period, hence the 3-month lag; the benchmark ticker
 (B14, EURP600N Index for now) is to confirm, ideally a gross return version.
+
+### The factor tree, as built (22/12)
+Each signal becomes a z-score inside its sector (members only, capped at +/-3). A sub-factor is
+the mean of its signals' z-scores; a factor the mean of its sub-factors, z-scored again inside
+the sector so that every factor has the same spread; score = 0.50 Value + 0.25 Quality + 0.25
+Sentiment, for stocks with every factor. On fake data (no premium): IR 0.02, t-stat 0.10,
+turnover 8.3x a year (4.9x before: momentum moves faster than value).
+Limits: momentum crashes in sharp rebounds (2009); low volatility needs 24 months of returns, so
+newly listed names get no score for 2 years; with one signal per sub-factor the tree is still
+thin, and the extra turnover costs about 0.3 %/yr more at 10 bps.
+Next fundamental signals, from the fields loaded now: E/P (accounting), EBITDA/EV (operations),
+dividend yield (yield), accruals = (net income - cash from operations) / total assets
+(earnings), asset growth over 12 months (hubris). P/E <= 0 and EV/EBITDA <= 0 are dropped, so
+loss-making names get no E/P or EBITDA/EV signal rather than a bad one.
 
 ### Factor D, as built in M1
 For each month t and sector s (BICS level 1), on index members with P/B > 0 and both figures lagged

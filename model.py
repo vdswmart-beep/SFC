@@ -9,7 +9,8 @@ from src.backtest import run_backtest
 from src.data import monthly_returns
 from src.metrics import summary
 from src.portfolio import build_weights
-from src.signals import compute_scores
+from src.scores import factor_tree
+from src.signals import raw_signals
 
 
 def evaluation_window(table: pd.DataFrame, show_holdout: bool,
@@ -24,14 +25,17 @@ def evaluation_window(table: pd.DataFrame, show_holdout: bool,
 
 def run_model(data: dict) -> dict:
     """Run the buy process and its backtest with the settings of config.py."""
-    scores = compute_scores(data, config.FUND_LAG, config.MIN_SECTOR_SIZE, config.WINSOR,
-                            config.Z_CAP, config.WEIGHT_VALUE, config.WEIGHT_QUALITY)
-    weights = build_weights(scores["score"], [scores["value"], scores["quality"]],
+    returns = monthly_returns(data["tr"])
+    raw = raw_signals(data, returns, config.FUND_LAG, config.MIN_SECTOR_SIZE, config.WINSOR,
+                      config.MOM_LOOKBACK, config.VOL_WINDOW, config.VOL_MIN)
+    scores = factor_tree(raw, config.FACTORS, data["member"], data["sector"],
+                         config.MIN_SECTOR_SIZE, config.Z_CAP)
+    weights = build_weights(scores["score"], [scores[name] for name in config.FACTORS],
                             data["sector"], config.N_LONG, config.N_SHORT,
                             config.MAX_SECTOR_SHARE, config.EXCL_THRESHOLD,
                             config.MIN_STOCKS_DATE)
     bench = data["bench"]["bench"]
-    table = run_backtest(weights, monthly_returns(data["tr"]), bench / bench.shift(1) - 1,
+    table = run_backtest(weights, returns, bench / bench.shift(1) - 1,
                          config.TC_BPS, config.BORROW_BPS_YR, config.BETA_WINDOW,
                          config.BETA_MIN)
     window = evaluation_window(table, config.SHOW_HOLDOUT, config.HOLDOUT_START)

@@ -2,8 +2,8 @@ Attribute VB_Name = "LsFund"
 ' ls_fund: macros of the Bloomberg extraction workbook SXXP_ls_fund.xlsm
 '
 ' Layout (read by bloomberg_to_csv.py): one block every 3 columns. Members: month-end in row 1,
-' its yyyymmdd text in row 2, the BDS output from row 3. TR, PB, ROE, Bench: the ticker in
-' row 1, the field in row 2, the BDH output (date, value) from row 3.
+' its yyyymmdd text in row 2, the BDS output from row 3. Field sheets and Bench: the ticker
+' in row 1, the field in row 2, the BDH output (date, value) from row 3.
 '
 ' The macros only write Bloomberg formulas or turn them into values: Bloomberg then loads the
 ' new formulas, and you run FreezeValues once nothing shows "Requesting Data" any more.
@@ -12,21 +12,29 @@ Attribute VB_Name = "LsFund"
 '   First load:  (Members loads on opening) -> FreezeValues -> UpdateUniverse -> FreezeValues
 '                (a workbook from before 14/12: UseBicsSectors -> FreezeValues)
 '                -> choose sectors in Params -> FillTR -> FreezeValues -> FillPB -> FreezeValues
-'                -> FillROE -> FreezeValues -> FillBench -> FreezeValues -> save
+'                -> FillROE -> FreezeValues -> FillBench -> FreezeValues
+'                -> (a workbook from before 22/12: AddFieldSheets)
+'                -> FillPE, FillEVEBITDA, FillDY, FillNI, FillCFO, FillTA, each then FreezeValues
+'                -> save
 '   Every month: AddNewMonths -> FreezeValues -> UpdateUniverse -> FreezeValues
-'                -> FillTR, FillPB, FillROE (new names only) -> FreezeValues -> save
+'                -> FillAllFields (new names only, every field sheet) -> FreezeValues -> save
 Option Explicit
 
 Private Const STEP_COLS As Long = 3     ' columns between two blocks
 Private Const FIRST_ROW As Long = 3     ' first row of every Bloomberg output
 Private Const UNIVERSE_LAST As Long = 2501  ' last row of the Universe list
+Private Const N_SLOTS As Long = 200          ' ticker slots in each field sheet
+' Field sheets and their Bloomberg field (the same as FIELDS in src/bloomberg.py)
+Private Const FIELD_SHEETS As String = "TR,PB,ROE,PE,EVEBITDA,DY,NI,CFO,TA"
+Private Const NEW_FIELDS As String = "PE=PE_RATIO,EVEBITDA=EV_TO_T12M_EBITDA," & _
+    "DY=EQY_DVD_YLD_12M,NI=NET_INCOME,CFO=CF_CASH_FROM_OPER,TA=BS_TOT_ASSET"
 
 ' ---------- Freeze: Bloomberg formulas become plain values ----------
 
 Public Sub FreezeValues()
     ' Turn every loaded BDS, BDP and BDH into values, unless some cells are still loading.
     Dim sheetName As Variant, waiting As Long, limits As Long
-    For Each sheetName In Array("Members", "Universe", "TR", "PB", "ROE", "Bench")
+    For Each sheetName In DataSheets()
         waiting = waiting + CountText(Worksheets(sheetName), "*Requesting*")
         limits = limits + CountText(Worksheets(sheetName), "*Limit*")
     Next sheetName
@@ -35,7 +43,7 @@ Public Sub FreezeValues()
         Exit Sub
     End If
     Application.ScreenUpdating = False
-    For Each sheetName In Array("Members", "Universe", "TR", "PB", "ROE", "Bench")
+    For Each sheetName In DataSheets()
         FreezeSheet Worksheets(sheetName)
     Next sheetName
     Application.ScreenUpdating = True
@@ -67,6 +75,24 @@ Private Function IsBloomberg(formula As String) As Boolean
     Dim f As String
     f = UCase(formula)
     IsBloomberg = InStr(f, "BDS(") > 0 Or InStr(f, "BDP(") > 0 Or InStr(f, "BDH(") > 0
+End Function
+
+Private Function DataSheets() As Variant
+    ' Names of the sheets that hold Bloomberg formulas and exist in this workbook.
+    Dim name As Variant, found As String
+    For Each name In Split("Members,Universe," & FIELD_SHEETS & ",Bench", ",")
+        If SheetExists(CStr(name)) Then found = found & IIf(found = "", "", ",") & name
+    Next name
+    DataSheets = Split(found, ",")
+End Function
+
+Private Function SheetExists(name As String) As Boolean
+    ' True if the workbook has a sheet of this name.
+    Dim ws As Worksheet
+    On Error Resume Next
+    Set ws = Worksheets(name)
+    On Error GoTo 0
+    SheetExists = Not ws Is Nothing
 End Function
 
 Private Function CountText(ws As Worksheet, pattern As String) As Long
@@ -172,7 +198,60 @@ Public Sub FillBench()
     FillEmptyBlocks Worksheets("Bench")
 End Sub
 
-Private Sub FillEmptyBlocks(ws As Worksheet)
+Public Sub FillPE()
+    FillEmptyBlocks Worksheets("PE")
+End Sub
+
+Public Sub FillEVEBITDA()
+    FillEmptyBlocks Worksheets("EVEBITDA")
+End Sub
+
+Public Sub FillDY()
+    FillEmptyBlocks Worksheets("DY")
+End Sub
+
+Public Sub FillNI()
+    FillEmptyBlocks Worksheets("NI")
+End Sub
+
+Public Sub FillCFO()
+    FillEmptyBlocks Worksheets("CFO")
+End Sub
+
+Public Sub FillTA()
+    FillEmptyBlocks Worksheets("TA")
+End Sub
+
+Public Sub FillAllFields()
+    ' Every month: full history for the names new to the chosen sectors, in every field sheet.
+    Dim name As Variant
+    For Each name In Split(FIELD_SHEETS, ",")
+        If SheetExists(CStr(name)) Then FillEmptyBlocks Worksheets(CStr(name)), False
+    Next name
+    MsgBox "New names requested in every field sheet. Wait, then FreezeValues."
+End Sub
+
+Public Sub AddFieldSheets()
+    ' Add the field sheets missing from a workbook built before 22/12 (headers only, no data).
+    Dim pair As Variant, parts As Variant, ws As Worksheet, k As Long, c As Long, added As Long
+    For Each pair In Split(NEW_FIELDS, ",")
+        parts = Split(pair, "=")
+        If Not SheetExists(CStr(parts(0))) Then
+            Set ws = Worksheets.Add(Before:=Worksheets("Bench"))
+            ws.Name = parts(0)
+            For k = 0 To N_SLOTS - 1
+                c = STEP_COLS * k + 1
+                ws.Cells(1, c).Formula = "=IF(Universe!E" & k + 2 & "="""","""",Universe!E" & _
+                                         k + 2 & "&"" Equity"")"
+                ws.Cells(2, c).Value = parts(1)
+            Next k
+            added = added + 1
+        End If
+    Next pair
+    MsgBox added & " field sheets added. Check each field name in row 2 with FLDS, then Fill."
+End Sub
+
+Private Sub FillEmptyBlocks(ws As Worksheet, Optional tell As Boolean = True)
     ' Write a full-history BDH under every ticker of the sheet whose block is still empty.
     Dim c As Long, ticker As Variant, lastDate As Date, written As Long
     lastDate = LastMonthEnd()
@@ -184,7 +263,7 @@ Private Sub FillEmptyBlocks(ws As Worksheet)
             written = written + 1
         End If
     Next c
-    MsgBox written & " series requested in " & ws.Name & ". Wait, then FreezeValues."
+    If tell Then MsgBox written & " series requested in " & ws.Name & ". Wait, then FreezeValues."
 End Sub
 
 Private Function LastMonthEnd() As Date
@@ -230,8 +309,8 @@ Public Sub AddNewMonths()
                                               """END_DATE_OVERRIDE=" & Format(d, "yyyymmdd") & """)"
         added = added + 1
     Loop
-    For Each sheetName In Array("TR", "PB", "ROE", "Bench")
-        AppendRows Worksheets(sheetName), DateSerial(Year(lastDate), Month(lastDate) + 2, 0), target
+    For Each sheetName In Split(FIELD_SHEETS & ",Bench", ",")
+        If SheetExists(CStr(sheetName)) Then AppendRows Worksheets(sheetName), DateSerial(Year(lastDate), Month(lastDate) + 2, 0), target
     Next sheetName
     MsgBox added & " month-ends added, up to " & Format(target, "yyyy-mm-dd") & _
            ". Wait for Bloomberg, then FreezeValues and UpdateUniverse."

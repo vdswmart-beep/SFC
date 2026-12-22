@@ -8,17 +8,18 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from src.bloomberg import FIELDS
 from src.convert import assemble, coverage
 from src.export import write_data
 
-SHEETS = ["Universe", "Members", "TR", "PB", "ROE", "Bench"]
+SHEETS = ["Universe", "Members", *FIELDS, "Bench"]
 
 
 def read_sheets(path: Path, names: list[str]) -> dict[str, list[list]]:
-    """Read the saved values of some sheets of a workbook as lists of rows."""
+    """Read the saved values of the sheets present of a workbook as lists of rows."""
     book = load_workbook(path, data_only=True, read_only=True)
     sheets = {}
-    for name in names:
+    for name in [n for n in names if n in book.sheetnames]:
         sheets[name] = [list(row) for row in book[name].iter_rows(values_only=True)]
     book.close()
     return sheets

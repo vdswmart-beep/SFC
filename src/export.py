@@ -3,15 +3,16 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.data import WIDE_FILES
+from src.data import OPTIONAL_FILES, WIDE_FILES
 
 
 def write_data(data: dict, folder: str | Path) -> None:
-    """Write the six data sets as the CSV files that load_data reads."""
+    """Write the data sets as the CSV files that load_data reads."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    for key, name in WIDE_FILES.items():
-        data[key].to_csv(folder / name, index_label="date")
+    for key, name in {**WIDE_FILES, **OPTIONAL_FILES}.items():
+        if key in data:
+            data[key].to_csv(folder / name, index_label="date")
     data["sector"].to_csv(folder / "sector.csv", index_label="ticker")
     data["bench"].to_csv(folder / "bench.csv", index_label="date")
 

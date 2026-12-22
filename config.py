@@ -20,8 +20,18 @@ FUND_LAG = 3                    # months between a fiscal figure and its use (pu
 Z_CAP = 3.0                     # z-scores capped at +/- this value
 MIN_SECTOR_SIZE = 10            # a sector with fewer scored stocks gets no score
 WINSOR = 0.01                   # ROE and log(P/B) winsorized at 1 % / 99 % before the regression
-WEIGHT_VALUE = 0.5              # weight of the valuation factor (P/B against ROE) in the score
-WEIGHT_QUALITY = 0.5            # weight of the quality factor (ROE) in the score
+MOM_LOOKBACK = 12               # momentum 12-1: return from t-12 to t-1 (the last month skipped)
+VOL_WINDOW = 36                 # low volatility: standard deviation of the last 36 monthly returns
+VOL_MIN = 24                    # fewer months known: no volatility signal
+# Factor -> sub-factor -> signals (structure inspired by Quoniam, Martin 22/12). Each signal is
+# a z-score inside its sector; a sub-factor is the mean of its signals, a factor the mean of its
+# sub-factors, z-scored again inside the sector; the score is the weighted sum of the factors.
+FACTORS = {
+    "value": {"weight": 0.50, "subfactors": {"accounting": ["pb_vs_roe"]}},
+    "quality": {"weight": 0.25, "subfactors": {"profitability": ["roe"],
+                                               "safety": ["low_vol"]}},
+    "sentiment": {"weight": 0.25, "subfactors": {"price": ["momentum"]}},
+}
 
 # --- Buy process (M1) ---
 N_LONG = 15                     # number of LONGs (test on ~100 names; 45 for the 600)

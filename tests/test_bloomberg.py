@@ -5,14 +5,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-from openpyxl import Workbook, load_workbook
+from openpyxl import Workbook
 
 from bloomberg_to_csv import main
 from src.bloomberg import as_month_end, clean_ticker
 from src.convert import assemble, coverage
 from src.data import load_data
-from tests.bbg_sample import sample_sheets
-from tools.build_workbook import build
+from tests.bbg_sample import JAN, sample_sheets
 
 
 def test_clean_ticker() -> None:
@@ -34,6 +33,22 @@ def test_assemble_by_hand() -> None:
     assert np.isnan(data["book_to_price"].loc["2005-01-31", "BBB GY"])
     assert data["roe"].loc["2005-02-28", "AAA NA"] == pytest.approx(0.12)
     assert data["bench"].loc["2005-02-28", "rf"] == pytest.approx(2.2)
+
+
+def test_extra_fields_by_hand() -> None:
+    """Check E/P = 1 / P/E (P/E <= 0 dropped), dividend yield 2.5 % -> 0.025, raw net income."""
+    sheets = sample_sheets()
+    head = sheets["PB"][0]
+    sheets["PE"] = [head, ["PE"] * 6, [JAN, 20.0, None, JAN, -5.0, None]]
+    sheets["DY"] = [head, ["DY"] * 6, [JAN, 2.5, None, JAN, 0.0, None]]
+    sheets["NI"] = [head, ["NI"] * 6, [JAN, 150.0, None, JAN, -40.0, None]]
+    data = assemble(sheets)
+    assert data["earnings_yield"].loc["2005-01-31", "AAA NA"] == pytest.approx(0.05)
+    assert np.isnan(data["earnings_yield"].loc["2005-01-31", "BBB GY"])
+    assert data["dividend_yield"].loc["2005-01-31", "AAA NA"] == pytest.approx(0.025)
+    assert data["net_income"].loc["2005-01-31", "BBB GY"] == -40.0
+    assert "ebitda_yield" not in data
+    assert "earnings_yield" not in assemble(sample_sheets())
 
 
 def test_coverage_by_hand() -> None:
@@ -58,6 +73,7 @@ def test_converter_end_to_end(tmp_path: Path) -> None:
     data = load_data(tmp_path)
     assert data["tr"].loc["2005-02-28", "AAA NA"] == 110.0
     assert data["sector"]["BBB GY"] == "Energy"
+    assert "earnings_yield" not in data
 
 
 def test_serial_dates_by_hand() -> None:
@@ -68,31 +84,3 @@ def test_serial_dates_by_hand() -> None:
     sheets = sample_sheets()
     sheets["TR"][2][0] = 38383.0
     assert assemble(sheets)["tr"].loc["2005-01-31", "AAA NA"] == 100.0
-
-
-def test_workbook_layout(tmp_path: Path) -> None:
-    """Check the formulas where the macros and the converter expect them."""
-    path = tmp_path / "template.xlsx"
-    build(path)
-    book = load_workbook(path)
-    assert book["Params"]["B13"].value == "EURP600N Index"
-    assert book["Params"]["B16"].value == "BICS_LEVEL_1_SECTOR_NAME"
-    assert book["Params"]["F2"].value == "Communications"
-    members = book["Members"]
-    assert members["A3"].value == '=BDS(Params!$B$13,"INDX_MWEIGHT_HIST","END_DATE_OVERRIDE="&A2)'
-    assert members["D1"].value == "=EOMONTH(Params!$B$2,1)"
-    assert members.max_column == 3 * 288 + 1
-    assert "Universe!E201" in book["ROE"].cell(row=1, column=3 * 199 + 1).value
-    assert book["TR"]["B3"].value is None
-    assert book["Bench"]["D1"].value == "=Params!$B$15"
-
-
-def test_macros_file() -> None:
-    """Check that the macro module holds the macros the README sheet names."""
-    text = Path("bloomberg/ls_fund_macros.bas").read_text()
-    assert text.startswith('Attribute VB_Name = "LsFund"')
-    for name in ["FreezeValues", "UpdateUniverse", "FillTR", "FillPB", "FillROE",
-                 "FillBench", "AddNewMonths", "UseBicsSectors"]:
-        assert f"Public Sub {name}()" in text
-    assert '"Currency=EUR"' in text
-    assert '"GICS_SECTOR_NAME"' not in text

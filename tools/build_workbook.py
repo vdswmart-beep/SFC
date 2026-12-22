@@ -30,7 +30,7 @@ def add_params(book: Workbook) -> None:
             ["Sector 1", "", "Choose from the list"], ["Sector 2", "", "Choose from the list"],
             ["Sector 3", "", "Choose from the list"], [],
             ["Selected tickers", f"=MAX(Universe!C2:C{LAST})", "Names to download"],
-            ["Ticker slots", N_SLOTS, "Maximum the TR, PB and ROE sheets hold"],
+            ["Ticker slots", N_SLOTS, "Maximum each field sheet holds"],
             ["Check", '=IF(B9>B10,"TOO MANY: pick fewer sectors","OK")', ""], [],
             ["Index (members)", "EURP600N Index", "Its members at each month-end"],
             ["Benchmark", "EURP600N Index", "To confirm: the gross return version if any"],

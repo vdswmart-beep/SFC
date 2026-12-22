@@ -3,15 +3,28 @@ import streamlit as st
 
 import config
 
+
+
+def tree_text() -> str:
+    """Describe the factor tree of config.py, one line per factor."""
+    lines = []
+    for name, spec in config.FACTORS.items():
+        parts = [f"{sub}: {', '.join(signals)}" for sub, signals in spec["subfactors"].items()]
+        lines.append(f"- **{name.capitalize()} ({spec['weight']:.0%})**: {'; '.join(parts)}")
+    return "\n".join(lines)
+
+
 st.title("How it works")
 st.markdown(f"""
-**1. Signals** (each month-end, index members only, accounts lagged {config.FUND_LAG} months)
-- *Valuation*: inside each sector, regress log(P/B) on ROE (values winsorized at
-  {config.WINSOR:.0%}, at least {config.MIN_SECTOR_SIZE} stocks). A stock below the line is cheap
-  for its ROE: the signal is minus its residual. `src/signals.py`
-- *Quality*: ROE.
-- Both become z-scores inside the sector, capped at +/-{config.Z_CAP:g}; the score is
-  {config.WEIGHT_VALUE:.0%} valuation + {config.WEIGHT_QUALITY:.0%} quality.
+**1. Signals -> sub-factors -> factors -> score** (each month-end, index members only;
+accounts lagged {config.FUND_LAG} months). `src/signals.py`, `src/scores.py`
+{tree_text()}
+- *pb_vs_roe*: inside each sector, regress log(P/B) on ROE (winsorized at {config.WINSOR:.0%},
+  at least {config.MIN_SECTOR_SIZE} stocks); a stock below the line is cheap for its ROE.
+- *roe*: return on equity. *low_vol*: minus the volatility of the last {config.VOL_WINDOW}
+  monthly returns. *momentum*: return from t-{config.MOM_LOOKBACK} to t-1.
+- Each signal is a z-score inside its sector (capped at +/-{config.Z_CAP:g}); a sub-factor is
+  the mean of its signals, a factor the mean of its sub-factors, z-scored again in the sector.
 
 **2. Book** (`src/portfolio.py`)
 - All scored stocks ranked together: the {config.N_LONG} best go LONG, the {config.N_SHORT}

@@ -4,7 +4,8 @@ import pandas as pd
 import pytest
 
 from src.portfolio import book_at_date
-from src.signals import sector_residuals, sector_zscores, winsorize
+from src.scores import sector_zscores
+from src.signals import sector_residuals, winsorize
 
 
 def test_winsorize_by_hand() -> None:

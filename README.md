@@ -1,8 +1,9 @@
 # ls_fund
 
 A long/short equity model on the STOXX Europe 600, built from scratch with Claude Code. The
-draft is a "SPICE core": a valuation factor (P/B against ROE inside each sector) and a quality
-factor (ROE) drive an equitized long/short book designed as in Martin's master's thesis, then a
+draft is a "SPICE core": a factor tree (inspired by Quoniam) where valuation weighs 50 % (P/B
+against ROE inside each sector), quality 25 % (ROE, low volatility) and sentiment 25 %
+(momentum) drives an equitized long/short book designed as in Martin's master's thesis, then a
 sell rule (a buffer) and a simple risk layer. Martin's decisions: `docs/decisions.md`. The
 original brief: `docs/specs/intrinsic_value_factor_fund.md`. Rules for Claude Code: `CLAUDE.md`.
 
@@ -16,6 +17,10 @@ are licensed, so only aggregate results are shared.
 - Waiting: Martin's first load of `SXXP_ls_fund.xlsm` on the terminal.
 - Done: M1, the buy process, on fake data (`python main.py`): IR 0.03 and t-stat 0.13 over
   2002-2020, as expected on data with no premium. 24 tests pass, including the look-ahead test; web app (3 pages).
+- Done (22/12): the factor tree (Value 50 %, Quality 25 %, Sentiment 25 %) with momentum and
+  low volatility from the TR; IR 0.02, t-stat 0.10 on fake data. Six extra fields (P/E,
+  EV/EBITDA, dividend yield, net income, cash from operations, total assets) join the workbook
+  for the next signals, tested one at a time. 29 tests pass.
 - Next: M2, the sell process (the buffer). Milestones and decisions: `docs/decisions.md`.
 
 ## Install and check
@@ -41,9 +46,13 @@ any folder of `data/` holding the CSV files.
 (pocket, costs, hedge, index, total fund) and `weights.csv`.
 
 ## The model (M1, the buy process)
-1. Signals, each month, on index members, accounts lagged 3 months: valuation = minus the
-   residual of log(P/B) on ROE inside the sector (winsorized 1 %, 10 stocks at least); quality =
-   ROE. Both become z-scores inside the sector, capped at +/-3; score = 50/50.
+1. Signals, each month, on index members, accounts lagged 3 months, in a tree (`config.FACTORS`):
+   - Value 50 %: accounting = minus the residual of log(P/B) on ROE inside the sector
+     (winsorized 1 %, 10 stocks at least);
+   - Quality 25 %: profitability = ROE; safety = minus the volatility of 36 monthly returns;
+   - Sentiment 25 %: price = momentum 12-1 (return from t-12 to t-1).
+   Each signal is a z-score inside its sector, capped at +/-3; a sub-factor is the mean of its
+   signals, a factor the mean of its sub-factors, z-scored again; score = weighted sum.
 2. Book: all scored stocks ranked together; the 15 best LONG and the 5 worst SHORT (45 / 15 for the 600 names), at most
    40 % of a side per sector (20 % for the 600 names), a LONG above its sector's average
    and a SHORT below, no LONG with
@@ -61,6 +70,9 @@ README sheet. The members come from `EURP600N Index` (Params!B13; benchmark B14,
 - **UpdateUniverse** lists every ticker ever a member with its BICS sector (BDP).
 - **UseBicsSectors** switches a workbook built before 14/12 from GICS to BICS sectors.
 - **FillTR / FillPB / FillROE / FillBench** request the full history of names with no data yet.
+- **AddFieldSheets** adds the six sheets of the next signals to a workbook built before 22/12;
+  **FillPE, FillEVEBITDA, FillDY, FillNI, FillCFO, FillTA** load them; **FillAllFields** runs
+  every Fill for the names new to the chosen sectors (each month).
 - **AddNewMonths** adds only the missing month-ends: members, and one BDH of the new months
   under every series. Run it each month; a skipped month is caught up the next time.
 
@@ -78,18 +90,21 @@ prints the coverage report.
 | `tests/test_app.py` | every page of the app runs on the fake data |
 | `main.py` | command line: runs the model, prints the summary, writes output/ |
 | `model.py` | the model in one call; the only reader of config.py |
-| `src/signals.py` | P/B against ROE residuals, sector z-scores, the score |
+| `src/signals.py` | raw signals: P/B against ROE, ROE, low volatility, momentum |
+| `src/scores.py` | sector z-scores and the factor tree: sub-factors, factors, score |
 | `src/portfolio.py` | LONGs and SHORTs: ranking, sector cap, exclusion, weights |
 | `src/backtest.py` | pocket net of costs, index offset, beta hedge, total fund |
 | `src/metrics.py` | active return, TE, IR, t-stat, drawdown, beta, turnover, Sharpe |
 | `tests/test_signals.py` | residuals, z-scores and selection rules by hand |
+| `tests/test_scores.py` | momentum, volatility and the factor tree by hand |
 | `tests/test_backtest.py` | pocket, offset, beta, drawdown by hand; the look-ahead test |
 | `src/bloomberg.py` | layout of the extraction workbooks; parses their saved values |
-| `src/convert.py` | parsed workbook -> the six data sets; coverage by year |
+| `src/convert.py` | parsed workbook -> the data sets; coverage by year |
 | `bloomberg_to_csv.py` | command line: refreshed workbook -> CSV files + checks |
 | `tools/build_workbook.py` | builds the extraction workbook (formulas only, no data) |
 | `bloomberg/ls_fund_macros.bas` | VBA macros: freeze, universe, fill, add new months |
-| `tests/test_bloomberg.py` | workbook layout, parsing and conversion with numbers by hand |
+| `tests/test_bloomberg.py` | parsing and conversion with numbers by hand |
+| `tests/test_workbook.py` | workbook layout and the macro names |
 | `tests/test_data.py` | returns by hand, fake data shapes, no premium, CSV round trip |
 | `tools/check_rules.py` | KISS checker: files <= 120 lines, functions <= 40, docstrings, hints |
 
@@ -101,9 +116,13 @@ First column = month-end date, then one column per ticker, unless stated.
 | `tr_index.csv` | gross total return index per stock | `TOT_RETURN_INDEX_GROSS_DVDS`, EUR |
 | `book_to_price.csv` | book equity / market value | 1 / `PX_TO_BOOK_RATIO` |
 | `roe.csv` | return on equity, decimal | `RETURN_COM_EQY` / 100 |
-| `member.csv` | 1 if in the index at that month-end | `INDX_MWEIGHT_HIST` on `SXXP Index` |
+| `member.csv` | 1 if in the index at that month-end | `INDX_MWEIGHT_HIST` on `EURP600N Index` |
 | `sector.csv` | columns `ticker, sector` | `BICS_LEVEL_1_SECTOR_NAME` (today's) |
-| `bench.csv` | columns `date, bench, rf` | `SXXGR Index`, `EUR001M Index` |
+| `bench.csv` | columns `date, bench, rf` | `EURP600N Index` (to confirm: gross return), `EUR001M Index` |
+| `earnings_yield.csv` (optional) | earnings / price | 1 / `PE_RATIO` (P/E > 0 only) |
+| `ebitda_yield.csv` (optional) | EBITDA / EV | 1 / `EV_TO_T12M_EBITDA` (> 0 only) |
+| `dividend_yield.csv` (optional) | trailing 12-month dividend yield, decimal | `EQY_DVD_YLD_12M` / 100 |
+| `net_income.csv`, `cash_from_operations.csv`, `total_assets.csv` (optional) | local currency | `NET_INCOME`, `CF_CASH_FROM_OPER`, `BS_TOT_ASSET` |
 
 The fake data have no premium: every strategy should show about zero alpha on them, and
 `test_fake_has_no_premium` checks that lagged B/P and ROE do not forecast returns (|t| < 3).

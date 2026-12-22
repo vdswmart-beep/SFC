@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import config
 from app_pages.common import current
 
 data, result = current()
@@ -18,9 +19,9 @@ held = weights.loc[date][weights.loc[date] != 0]
 table = pd.DataFrame({"side": np.where(held > 0, "LONG", "SHORT"),
                       "weight %": (100 * held).round(2),
                       "sector": data["sector"][held.index],
-                      "score": scores["score"].loc[date, held.index].round(2),
-                      "z valuation": scores["value"].loc[date, held.index].round(2),
-                      "z quality": scores["quality"].loc[date, held.index].round(2)})
+                      "score": scores["score"].loc[date, held.index].round(2)})
+for factor in config.FACTORS:
+    table[f"z {factor}"] = scores[factor].loc[date, held.index].round(2)
 table = table.sort_values(["side", "score"], ascending=[True, False])
 longs, shorts = (held > 0).sum(), (held < 0).sum()
 st.caption(f"{longs} LONG, {shorts} SHORT; net weight {100 * held.sum():.1f} % "

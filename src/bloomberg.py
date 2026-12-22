@@ -2,7 +2,7 @@
 
 Every Bloomberg block sits STEP columns apart: block k starts in column STEP x k (0-based).
 Members: month-end date in row 1, its yyyymmdd text in row 2, the BDS output from row 3.
-TR, PB, ROE, Bench: the ticker in row 1, the BDH output (date, value) from row 3.
+Field sheets (FIELDS) and Bench: the ticker in row 1, the BDH output (date, value) from row 3.
 """
 from datetime import datetime
 
@@ -11,10 +11,15 @@ from openpyxl.utils.datetime import from_excel
 
 STEP = 3                        # columns between two Bloomberg blocks (2 used + 1 empty)
 FIRST_ROW = 3                   # first row of every BDS / BDH output (1-based)
-N_SLOTS = 200                   # ticker slots in the TR, PB and ROE sheets
+N_SLOTS = 200                   # ticker slots in each field sheet
 UNIVERSE_ROWS = 2500            # rows for the tickers ever a member (Universe sheet)
-FIELDS = {"TR": "TOT_RETURN_INDEX_GROSS_DVDS", "PB": "PX_TO_BOOK_RATIO",
-          "ROE": "RETURN_COM_EQY"}
+CORE_FIELDS = {"TR": "TOT_RETURN_INDEX_GROSS_DVDS", "PB": "PX_TO_BOOK_RATIO",
+               "ROE": "RETURN_COM_EQY"}
+# Fields for the next fundamental signals (Martin, 22/12: loaded now, tested one at a time).
+# Names from memory: to confirm with FLDS on the terminal before the load.
+EXTRA_FIELDS = {"PE": "PE_RATIO", "EVEBITDA": "EV_TO_T12M_EBITDA", "DY": "EQY_DVD_YLD_12M",
+                "NI": "NET_INCOME", "CFO": "CF_CASH_FROM_OPER", "TA": "BS_TOT_ASSET"}
+FIELDS = {**CORE_FIELDS, **EXTRA_FIELDS}
 
 
 def clean_ticker(value: object) -> str | None:
