@@ -27,6 +27,7 @@ data snooping stays visible (guardrail of the thesis).
 | 18 | Signal structure, inspired by Quoniam (22/12) | **Path 3**: a factor -> sub-factor -> signal tree, equal weights inside each level. Built now: Value / accounting (P/B against ROE), Quality / profitability (ROE) and safety (low volatility, 36 months), Sentiment / price (momentum 12-1). Then one fundamental sub-factor at a time, kept only if its rank IC holds (t near 3) before the hold-out | path 1 (price signals only), path 2 (fundamentals only); AI weighting and about 60 signals ruled out (data snooping on ~100 names) |
 | 19 | Factor weights (22/12) | **Value 50 %, Quality 25 %, Sentiment 25 %**: keeps the SPICE emphasis on valuation. A fixed tilt, logged as a setting | equal thirds |
 | 20 | Fields for the next signals (22/12) | **Loaded now**, with TR, P/B and ROE, in one load: P/E, EV/EBITDA, dividend yield, net income, cash from operations, total assets (sheets PE, EVEBITDA, DY, NI, CFO, TA; field names confirmed with FLDS by Martin, 22/12). Not used by the model until each signal is tested | load later |
+| 21 | Sell rule details (22/12) | **A held name that breaks a buy rule leaves at once**, whatever its rank (below its sector's mean, beyond the exclusion threshold, sector cap); SHORTs mirror the LONG buffer (not objected to) | keep it while inside the buffer |
 
 ### Bloomberg extraction (brought forward from M4)
 One workbook, `SXXP_ls_fund.xlsm`, with macros (14/12): members of `EURP600N Index` (the
@@ -75,8 +76,7 @@ On fake data (no premium), 2003-02 to 2020-12:
 | 2.0 | 4.05 | 0.57 | 13.1 of 15 | 0.18 | 0.75 |
 
 The cost saving is real; the IR gap is noise (t < 1 on data with no premium).
-Limits: a held name breaking a buy rule (moving below its sector's mean, a z beyond the
-exclusion threshold) leaves at once, whatever its rank; floor(1.5 x 5) = 7 gives the SHORTs a
+Limits: a held name breaking a buy rule leaves at once, whatever its rank (decision 21); floor(1.5 x 5) = 7 gives the SHORTs a
 narrower buffer than the LONGs in names; a wider buffer keeps names whose signal has faded,
 which only real data can price.
 
